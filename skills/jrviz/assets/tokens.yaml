@@ -1,0 +1,102 @@
+# jrviz design tokens. Single source for themes, helpers and lint.
+# Values are the recommended options in Part B of the style guide research report
+# (Decisions 2, 3, 6, 8, 9, 10, 11). status: provisional until the decision-picker
+# choices are made; `null` means an open decision, not "none".
+# A project overrides any key with .jrviz/tokens.yaml (deep merge; lists replace).
+version: 1
+status: provisional
+
+color:
+  light:
+    paper: "#FFFFFF"
+    ink: "#222222"            # 15.9:1 on paper
+    ink_secondary: "#595959"  # 7.0:1; axis titles, captions, source
+    gridline: "#CCCCCC"       # value axis only, major only; open question 14 (#E5E5E5 alternative)
+    reference_line: "#949494" # zero / null line, 3.03:1, drawn under data
+    tick: "#D9D9D9"           # value axes only
+    context: "#B3B3B3"        # greyed-out series in highlight designs; needs direct labels
+  dark:
+    paper: "#121212"          # keep at or below #1E1E1E (Okabe blue >= 3:1)
+    ink: "#E6E6E6"
+    ink_secondary: null       # open: choose and validate (>= 4.5:1 on #121212)
+    gridline: "#2E2E2E"
+    reference_line: null      # open
+    tick: null                # open
+    context: null             # open
+  roles:
+    control: "#767676"        # control / baseline arm, 4.54:1 on white
+    accent: "#0072B2"         # single-message highlight
+    accent_2: "#D55E00"       # second accent
+    good_bad: [ "#0072B2", "#D55E00" ]  # never red-green
+  categorical:
+    # Okabe-Ito positions 1-6 (no yellow). Positions 4-6 need direct labels (COL-3/COL-4).
+    # mark_safe: >= 3:1 on white for thin lines; text_safe: >= 4.5:1 for labels.
+    - { name: blue,           base: "#0072B2", mark_safe: "#0072B2", text_safe: "#0072B2" }
+    - { name: vermillion,     base: "#D55E00", mark_safe: "#D55E00", text_safe: "#C35602" }
+    - { name: bluish_green,   base: "#009E73", mark_safe: "#009E73", text_safe: "#008762" }
+    - { name: reddish_purple, base: "#CC79A7", mark_safe: "#CC79A7", text_safe: "#AD5A89", dark: null }  # dark variant open (PAL-2)
+    - { name: sky_blue,       base: "#56B4E9", mark_safe: "#329ED2", text_safe: "#057EAD" }
+    - { name: orange,         base: "#E69F00", mark_safe: "#C68806", text_safe: "#9D6C06" }
+  categorical_max: 6          # 7+ categories: facets, highlight, or "Other" (COL-2)
+  highlight_only:
+    - { name: yellow, base: "#F0E442", mark_safe: "#A09709", text_safe: "#807900" }  # dark paper or outlined only
+  sequential: { default: viridis, cvd_priority: cividis, few_ordered_classes: Blues }
+  diverging: { default: RdBu, alternative: vik }   # midpoint at the null only
+
+font:
+  family: "IBM Plex Sans"
+  condensed: "IBM Plex Sans Condensed"
+  mono: "IBM Plex Mono"
+  title_serif: null           # open question 4
+  case: sentence
+  numerals: tabular_lining
+
+type_scale:
+  # ratio to base size; weight and colour per role
+  title:    { ratio: 1.4,  weight: semibold, color: ink }
+  subtitle: { ratio: 1.1,  weight: regular,  color: ink }
+  label:    { ratio: 1.0,  weight: regular,  color: ink }   # ticks and direct labels
+  axis_title: { ratio: 1.0, weight: regular, color: ink_secondary }
+  caption:  { ratio: 0.85, weight: regular,  color: ink_secondary }
+  base: { print_pt: 9, web_px: 14, slide_px: 18 }
+  floor: { print_pt: 7, web_px: 12, slide_px: 14 }
+
+line:
+  gridline: { pt: 0.5, px: 1 }
+  reference_line: { pt: 1, px: 1.5 }
+  tick: { px: 1 }
+
+targets:
+  # named export presets used by save helpers and lint
+  doc_full: { width_in: 6.5,  height_in: 4.0,   formats: [pdf, svg, png], dpi: 300, title_mode: document }
+  doc_half: { width_in: 3.2,  height_in: 3.0,   formats: [pdf, svg, png], dpi: 300, title_mode: document }
+  square:   { width_in: 4.0,  height_in: 4.0,   formats: [pdf, svg, png], dpi: 300, title_mode: document }
+  slide:    { width_in: 10.0, height_in: 5.625, formats: [svg, png], dpi: 192, title_mode: image }
+  web:      { width_px: 760,  aspect: 1.6,      formats: [svg, png], title_mode: image }
+  mobile:   { width_px: 365,  height_px: 450,   formats: [svg, png], title_mode: image }
+  social:   { width_px: 1200, height_px: 675,   formats: [png], title_mode: image }
+
+floors:
+  # FIG-1, rendered CSS px
+  plot_area_height_px: 80
+  plot_area_height_error_px: 40
+  facet_panel_height_px: 24
+  gridline_spacing_px: 8
+  max_horizon_bands: 2
+  max_labelled_ticks: 6
+  max_facet_columns: 5
+
+uncertainty:
+  interval_widths: [0.66, 0.95]   # open question 3 (50/95 alternative)
+  framing: null                   # open: frequentist CI or Bayesian credible interval default
+  point_interval: qi
+  quantile_dots: { default: 50, small: 20 }
+  hops_frame_ms: 400
+
+number_format:
+  minus: "−"
+  thousands_separator: ","
+  magnitude_suffix: { K: 10000, M: 1000000, B: 1000000000 }
+  effect_units: [pp, "%"]         # always say which
+  signed_effects: true
+  p_values: caption_or_table_only
