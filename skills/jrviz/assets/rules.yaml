@@ -1,0 +1,509 @@
+# Rules for the jrviz style guide. Generated from Part B of
+# data-visualization/reports/Data visualization style guide research.md (jrnold-projects).
+# grade: E experimental, C consensus of guides, O opinion/theory, U untested.
+# level: Strict | Default | Advisory (some rules state a split, kept verbatim).
+# check: auto | semi | judgment.
+version: 1
+rules:
+- id: ENC-1
+  group: ENC
+  rule: Encode the primary comparison by position on a common aligned scale; prefer dot/point-range over
+    bars for estimates
+  basis: Cleveland–McGill, replicated by Heer & Bostock [E]
+  grade:
+  - E
+  level: Default
+  scope: Both
+  check: judgment
+- id: ENC-2
+  group: ENC
+  rule: Bars and areas start at zero on a linear scale; never truncate a bar axis, even with a break marker;
+    no log scale on bars
+  basis: Correll 2020 [E]; guides [C]; Draco 2 hard constraints [O]
+  grade:
+  - E
+  - C
+  - O
+  level: Strict
+  scope: Both
+  check: auto
+- id: ENC-3
+  group: ENC
+  rule: Non-bar axes may exclude zero; the range must be chosen deliberately (meaningful effect sizes),
+    and effect plots draw the null as a reference line
+  basis: Correll; Healy; Draco 2 `cross_zero`/`skew_zero` [E/O]
+  grade:
+  - E
+  - O
+  level: Default
+  scope: Both
+  check: semi
+- id: ENC-4
+  group: ENC
+  rule: No 3-D, shadows or gradients-as-decoration
+  basis: All sources [C]
+  grade:
+  - C
+  level: Strict
+  scope: Both
+  check: auto
+- id: ENC-5
+  group: ENC
+  rule: No dual y-axes; use two aligned panels or an indexed common scale
+  basis: Few [O]; no experiment
+  grade:
+  - O
+  level: 'Default (exception: justify in caption)'
+  scope: Both
+  check: auto
+- id: ENC-6
+  group: ENC
+  rule: No pie or donut, except ≤3 parts of a whole where rough share is the message, direct-labelled
+  basis: Skau & Kosara [E] weakens the case; guides split [C]
+  grade:
+  - E
+  - C
+  level: Default
+  scope: Both
+  check: auto
+- id: ENC-7
+  group: ENC
+  rule: Sort categorical axes by value unless the category order is meaningful
+  basis: Practitioner consensus [C]; no experiment found [U]
+  grade:
+  - C
+  - U
+  level: Default
+  scope: Both
+  check: auto
+- id: ENC-8
+  group: ENC
+  rule: Overlay vs small multiples is chosen by comparison task; facets get shared scales unless labelled
+    "free scales"; for observational data, do not dichotomize a continuous exposure into two bars
+  basis: Ondov 2019 [E]; Fisher 2021 [E]; Xiong 2020 [E]
+  grade:
+  - E
+  level: Advisory
+  scope: Both
+  check: judgment
+- id: COL-1
+  group: COL
+  rule: 'Palette type matches data: qualitative / sequential / diverging (diverging only with a meaningful
+    midpoint)'
+  basis: Brewer; Healy; Few [C]
+  grade:
+  - C
+  level: Strict
+  scope: Both
+  check: semi
+- id: COL-2
+  group: COL
+  rule: Categorical palette passes PAL-1; default sequence is Okabe-Ito positions 1–6 (no yellow); 7+
+    categories go to facets, highlight or "Other"; never more than 8 hues
+  basis: 'Szafir [E]; bundled-validator run (round 2) [E: computed]; count limit [C/U]'
+  grade:
+  - E
+  - C
+  - U
+  level: Strict (PAL-1 pass), Default (count)
+  scope: Both
+  check: auto
+- id: COL-3
+  group: COL
+  rule: Marks needed for understanding have ≥3:1 contrast against the paper, or are direct-labelled; text
+    tokens ≥4.5:1
+  basis: WCAG 1.4.11 and 1.4.3; Color Buddy [C]
+  grade:
+  - C
+  level: Strict
+  scope: Both
+  check: auto
+- id: COL-4
+  group: COL
+  rule: 'Don''t rely on colour alone: add direct labels, shape or linetype (highlight and selection states
+    included)'
+  basis: WCAG; GSS; R4DS [C]
+  grade:
+  - C
+  level: Strict
+  scope: Both
+  check: semi
+- id: COL-5
+  group: COL
+  rule: Same category, same colour, across all figures in a project (treatment/control fixed)
+  basis: ONS; Lin et al. [E/C]
+  grade:
+  - E
+  - C
+  level: Strict
+  scope: Both
+  check: auto
+- id: COL-6
+  group: COL
+  rule: Sequential default viridis/cividis-family; rainbow only with written justification
+  basis: Crameri; Nuñez [E]; Reda contests [U]
+  grade:
+  - E
+  - U
+  level: Default
+  scope: Both
+  check: auto
+- id: TXT-1
+  group: TXT
+  rule: 'Every figure has a descriptive subtitle: what, unit, population, n (total and per group), period,
+    interval type'
+  basis: GSS [C]; Kong [E]; readers under-weight n (Kim et al. 2019) [E]
+  grade:
+  - E
+  - C
+  level: Strict
+  scope: Both
+  check: semi
+- id: TXT-2
+  group: TXT
+  rule: 'A takeaway headline is allowed only if it passes the claim lint: a directional claim needs an
+    interval that excludes the null or threshold (else "no clear difference" or a stated probability);
+    no causal verbs unless the sidecar says `design: randomized`; no individual-level wording for an average;
+    subgroup or post hoc claims say so'
+  basis: Kong 2018/2019; Stokes 2024; Xiong [E]; Hullman 2020 [O]
+  grade:
+  - E
+  - O
+  level: Default + claim lint
+  scope: Both
+  check: semi
+- id: TXT-3
+  group: TXT
+  rule: Direct labels instead of legends when there are ≤5 series and room; tooltips add to labels, never
+    replace them
+  basis: Consensus [C]; no experiment found [U]
+  grade:
+  - C
+  - U
+  level: Default
+  scope: Both
+  check: auto
+- id: TXT-4
+  group: TXT
+  rule: Source and notes line on every exported standalone figure
+  basis: Guides [C]
+  grade:
+  - C
+  level: Default
+  scope: Static
+  check: auto
+- id: TXT-5
+  group: TXT
+  rule: Horizontal text only; no rotated tick labels (flip the chart instead)
+  basis: GSS; Few [C/O]
+  grade:
+  - C
+  - O
+  level: Default
+  scope: Both
+  check: auto
+- id: UNC-1
+  group: UNC
+  rule: Any estimate shown has its uncertainty shown; an exemption (complete population, no sampling)
+    is stated in the caption and never depends on the interval's width
+  basis: 'Hullman 2020 [E: content count + interviews]'
+  grade:
+  - E
+  level: Strict
+  scope: Both
+  check: auto
+- id: UNC-2
+  group: UNC
+  rule: Every interval is labelled with quantity (mean difference vs individual outcome), kind (CI / credible
+    / PI / SE / coverage set), level and method; coverage is described as long-run ("intervals like this
+    contain…"); sensitivity to analysis choices goes in a separate labelled layer, never merged into the
+    interval
+  basis: 'Hofman; Joslyn [E]; Kale 2019 forking paths [E: qualitative]; conformal paper [O]'
+  grade:
+  - E
+  - O
+  level: Strict
+  scope: Both
+  check: semi
+- id: UNC-3
+  group: UNC
+  rule: 'Default interval display: point + nested 66%/95% intervals (thick/thin)'
+  basis: ggdist default; Fernandes hybrid; Helske [E/O]; nested 66/95 never tested [U]
+  grade:
+  - E
+  - O
+  - U
+  level: Default
+  scope: Both
+  check: auto
+- id: UNC-4
+  group: UNC
+  rule: When readers will reason about individual outcomes or decisions, show predictive uncertainty (PI
+    or quantile dotplot; HOPs on the web) alongside the inferential interval
+  basis: Hofman; Fernandes; Kale 2021 [E]
+  grade:
+  - E
+  level: Default for decision audiences
+  scope: Both
+  check: semi
+- id: UNC-5
+  group: UNC
+  rule: No bar + error-bar ("dynamite") plots for means; at small n show the points with the interval
+  basis: 'Within-the-bar bias [E]; Nguyen et al. 2020 as reported [E: second-hand]'
+  grade:
+  - E
+  level: Strict
+  scope: Both
+  check: auto
+- id: UNC-6
+  group: UNC
+  rule: Mean markers on distribution displays are added deliberately, drawn thin and secondary; off by
+    default in interactive views
+  basis: Kale 2021 [E]
+  grade:
+  - E
+  level: Advisory
+  scope: Both
+  check: semi
+- id: UNC-7
+  group: UNC
+  rule: 'Make the reference explicit: draw and name what the estimate is compared with (null line, prior-period
+    range, permutation-null band, MDE band styled as an assumption)'
+  basis: Hullman 2020; Hullman & Gelman 2021 [O]; MDE heuristic [U]
+  grade:
+  - O
+  - U
+  level: Default
+  scope: Both
+  check: semi
+- id: HET-1
+  group: HET
+  rule: 'Do not present an average effect as the only description when the audience will generalize or
+    roll out: add effects by time period or pre-registered segment, partially pooled, or a sentence stating
+    the assumed heterogeneity'
+  basis: Causal quartets; Gelman et al. 2026 [O]
+  grade:
+  - O
+  level: Default
+  scope: Both
+  check: judgment
+- id: HET-2
+  group: HET
+  rule: Subgroup estimates are shrunk and labelled ("partially pooled", "exploratory"), never flagged
+    by significance colour; any display of individual effects is labelled "model-based" or "illustrative"
+  basis: Causal quartets [O]; interactions need ~16× n [O]
+  grade:
+  - O
+  level: Strict (labels), Default (shrinkage)
+  scope: Both
+  check: semi
+- id: DEC-1
+  group: DEC
+  rule: A figure tagged as a decision shows the distribution of the payoff-relevant quantity in the audience's
+    units (quantile dotplot or printed P(effect > threshold)), not only a point and interval
+  basis: Wu et al.; Hullman, Kale & Hartline [O]; Kale 2021 [E]
+  grade:
+  - E
+  - O
+  level: Default
+  scope: Both
+  check: semi
+- id: DEC-2
+  group: DEC
+  rule: A decision figure draws the threshold and the do-nothing baseline, states their derivation and
+    which probability is thresholded, and carries a one-sentence plain-language uncertainty statement
+  basis: Hullman 2020 ("word equivalents"); Kale 2021 threshold caveat [O/E]
+  grade:
+  - E
+  - O
+  level: Default
+  scope: Both
+  check: semi
+- id: FIG-1
+  group: FIG
+  rule: 'Size floors in rendered CSS px: single-panel plot area ≥80 px tall (error <40 px), small-multiple
+    panels ≥24 px (below that only a 2-band horizon), gridlines ≥8 px apart, never >2 horizon bands'
+  basis: Heer & Bostock; Heer, Kong & Agrawala [E]; print conversions are proposals [O]
+  grade:
+  - E
+  - O
+  level: Default (Strict below 40 px)
+  scope: Both
+  check: auto
+- id: FIG-2
+  group: FIG
+  rule: 'Aspect ratio is chosen, not inherited: single-series line charts start from the median-slope
+    banked ratio (clamped to 1.5–4, split into panels above 4); narrow and mobile variants are named transformations
+    (remove records, serialize panels, transpose, number externalized notes), not shrunken copies'
+  basis: Heer & Agrawala [O]; Kim, Moritz & Hullman 2021 [O]; clamp is a proposal [O]
+  grade:
+  - O
+  level: Advisory
+  scope: Both
+  check: semi
+- id: PAL-1
+  group: PAL
+  rule: 'Categorical tokens pass two gates on each paper colour: Color Buddy (all pairs ΔE2000 > 10 under
+    deutan, protan and tritan simulation; ≤10 colours) and the bundled `dataviz` validator design (OKLab,
+    Machado 2009; adjacent ΔE ≥ 8, 6–8 only with direct labels; normal-vision ΔE ≥ 15; lightness band
+    L 0.43–0.77 light, 0.48–0.67 dark; chroma ≥ 0.10)'
+  basis: Color Buddy [O]; validator thresholds are in-house, unreferenced [U]
+  grade:
+  - O
+  - U
+  level: Strict
+  scope: Both
+  check: auto
+- id: PAL-2
+  group: PAL
+  rule: 'Ramps and dark mode: sequential tokens have monotone L* with step SD < 5; diverging ramps are
+    symmetric with a neutral midpoint; dark-mode tokens are separately chosen and validated (reddish purple
+    needs a darker variant)'
+  basis: Color Buddy (Bujack et al.) [O]; Schloss 2019 [E]
+  grade:
+  - E
+  - O
+  level: Strict
+  scope: Both
+  check: auto
+- id: INT-1
+  group: INT
+  rule: The initial state is a complete static figure that passes all Static and Both rules and shows
+    the key comparison; nothing needed for the takeaway is hover- or click-only
+  basis: Segel & Heer [O]; Kale, Wu & Hullman 2021 (hidden comparison, sensitivity ≈ 0) [E]
+  grade:
+  - E
+  - O
+  level: Strict
+  scope: Interactive
+  check: semi
+- id: INT-2
+  group: INT
+  rule: 'Every interactive figure has a static export: the initial state plus a caption naming active
+    filters, selection, zoom range or animation frame; state is serializable (URL or spec)'
+  basis: Heer & Shneiderman [O]
+  grade:
+  - O
+  level: Strict
+  scope: Interactive
+  check: auto
+- id: INT-3
+  group: INT
+  rule: Tooltips show record identity and every encoded value with units, in the same number format as
+    static labels, plus interval type and level; nearest-point picking; keyboard focus and tap work
+  basis: Vega-Lite; Voyager [O]; keyboard and touch [U]
+  grade:
+  - O
+  - U
+  level: Default
+  scope: Interactive
+  check: auto
+- id: INT-4
+  group: INT
+  rule: Selections are typed predicates over data values with an initial value; selection de-emphasizes
+    (grey) rather than removes unless labelled "filter"; a visible reset exists; linked views encode the
+    same variable the same way and overlay the selection on the full distribution
+  basis: Vega-Lite; Heer & Shneiderman; Voyager [O]
+  grade:
+  - O
+  level: 'Default (reset: Strict)'
+  scope: Interactive
+  check: semi
+- id: INT-5
+  group: INT
+  rule: Scale domains stay fixed across filter and time states; transitions animate only changes of the
+    same data, keep mark identity by data key, take about 1 s per stage with at most two stages, cut for
+    unrelated views, and respect reduced motion with a pause control
+  basis: Heer & Robertson [E]; Mosaic [O]; reduced motion [U]
+  grade:
+  - E
+  - O
+  - U
+  level: Strict (fixed domains when states are compared), Default (timing)
+  scope: Interactive
+  check: auto
+- id: INT-6
+  group: INT
+  rule: 'HOPs only for lay-audience trend or outcome inference: about 400 ms per frame, pause/step, the
+    central estimate and interval shown separately, and a static fallback (quantile dotplot or ≤50-line
+    ensemble)'
+  basis: Kale, Nguyen, Kay & Hullman 2019; Kale 2021 [E]
+  grade:
+  - E
+  level: 'Default (fallback: Strict)'
+  scope: Interactive
+  check: auto
+- id: INT-7
+  group: INT
+  rule: Free slicing shows the active analysis choices, marks non-pre-specified cuts as exploratory, and
+    shrinks or counts slice-level estimates
+  basis: 'Zgraggen et al. as reported (>60% spurious) [E: second-hand]; Kale 2019 [O]'
+  grade:
+  - E
+  - O
+  level: Advisory
+  scope: Interactive
+  check: judgment
+- id: INT-8
+  group: INT
+  rule: 'Performance: target ≤100 ms updates and drop stale ones; never draw SVG paths with ≥1M points;
+    above about 100k points bin or aggregate (hexbin, density, raster, M4)'
+  basis: Mosaic author benchmarks [E]; 100k threshold is a proposal [O]
+  grade:
+  - E
+  - O
+  level: 'Default (1M SVG: Strict)'
+  scope: Interactive
+  check: auto
+- id: A11Y-1
+  group: A11Y
+  rule: Alt text follows L1→L2→L3 order (chart type + axes; key statistics; main pattern); L4 context
+    lives in body text; ≤250 characters for the short form plus a long description or data table for complex
+    and interactive figures
+  basis: Lundgard & Satyanarayan [E]; CFPB [C]
+  grade:
+  - E
+  - C
+  level: Strict
+  scope: Both
+  check: semi
+- id: A11Y-2
+  group: A11Y
+  rule: 'Minimum rendered text size: 12px web or 8pt print; 14px web body labels'
+  basis: ONS; Datawrapper [C]
+  grade:
+  - C
+  level: Strict
+  scope: Both
+  check: auto
+- id: WF-1
+  group: WF
+  rule: Figures are generated from code, never hand-edited; one `set_theme()`/style per project
+  basis: Healy; Wickham [O]
+  grade:
+  - O
+  level: Strict
+  scope: Both
+  check: judgment
+- id: WF-2
+  group: WF
+  rule: Every exported figure carries a sidecar JSON (estimand, interval type/level/method, n, unit of
+    replication, baseline, design, population, headline claim, decision threshold) that lints deterministically
+  basis: Skills survey gap (round 2) [O]
+  grade:
+  - O
+  level: Strict
+  scope: Both
+  check: auto
+- id: LLM-1
+  group: LLM
+  rule: Agent review runs deterministic lint first; an LLM reviewer checks only the judgment rules, one
+    rule at a time, with spec and data in context, answering violation / ok / inconclusive; pairwise comparisons
+    run in both orders; LLM fixes are proposals shown as a spec diff and re-linted, never applied in bulk
+  basis: VisEval; Lalai et al.; Lo & Qu [E]; DracoGPT [E]; Color Buddy [O]
+  grade:
+  - E
+  - O
+  level: Strict
+  scope: Both
+  check: auto

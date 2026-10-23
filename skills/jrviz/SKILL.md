@@ -1,0 +1,75 @@
+---
+name: jrviz
+description: Use when making, revising or checking a chart, plot or figure for Jeff's work in any stack (ggplot2, matplotlib, plotnine, Altair/Vega-Lite, Plotly, Observable Plot), especially estimates, experiment results, uncertainty intervals and decision figures. Applies Jeff's evidence-graded style guide (47 rules, design tokens), writes a figure sidecar and lints it. Its tokens and rules take precedence over generic chart guidance.
+allowed-tools: Read, Write, Edit, Bash, Glob, AskUserQuestion
+---
+
+# jrviz: Jeff's figure style guide
+
+Build figures that lead readers to the right size, sign and uncertainty of an effect, then make them consistent and accessible. When rules conflict, that order wins: correct inference > consistency > accessibility > looks.
+
+Scripts live in `${CLAUDE_PLUGIN_ROOT}/skills/jrviz/scripts/` and run with `uv run` (dependencies are declared inline).
+
+## Procedure
+
+1. **Resolve rules and tokens.** Run from the project directory:
+   ```bash
+   uv run "${CLAUDE_PLUGIN_ROOT}/skills/jrviz/scripts/resolve.py" rules     # merged rule set, with project/user overrides and reasons
+   uv run "${CLAUDE_PLUGIN_ROOT}/skills/jrviz/scripts/resolve.py" tokens    # merged colours, fonts, sizes, targets
+   ```
+   Use these outputs, not the asset files. If it exits 2, report the override error and stop. Tokens marked `status: provisional` or `null` are undecided; say so when you rely on them.
+2. **Write the chart contract** in one line before any code: `Question | Estimand (units) | Takeaway the data support | n and unit | Audience (analyst / decision) | Target (doc_full, slide, web, ...) | static or interactive`. Ask at most two questions, only if the estimand or audience is unclear.
+3. **Push back first** if the request hits a trigger below. Offer the compliant form, ask, and if the user insists, record the exception in the sidecar `overrides` with their reason.
+4. **Choose the form and the uncertainty display** from `references/chart-defaults.md`. Default for estimates: horizontal points with nested 66/95 intervals, sorted.
+5. **Build** in the project's stack. Take every colour, font, size and line weight from the resolved tokens; never hand-pick a hex value. Assign colour by role: control is `roles.control`, arms follow `categorical` order, highlight designs use `context` grey plus `accent`. Direct-label series when there are ≤5 of them.
+6. **Write the sidecar** next to the image (`references/sidecar.md`), from the same variables the plot uses.
+7. **Lint:** `uv run "${CLAUDE_PLUGIN_ROOT}/skills/jrviz/scripts/lint_sidecar.py" path/to/figure.json`. Fix every `FAIL`; fix `WARN`s or say why not. Re-run until no failures remain.
+8. **Render and look.** Read the rendered PNG at its final size. Check clipping, overlap, text below the size floor, label collisions, and that the headline matches what the marks show. For a second opinion use the `figure-critic` agent (`/jrviz:critique`).
+9. **Deliver:** image and sidecar paths, the contract line, lint result (failures fixed, warnings left and why, overridden rules with reasons), alt text, and anything provisional or unchecked. Never say a figure was rendered or inspected if it was not.
+
+## Push-back triggers
+
+Stop and say why before drawing:
+
+- Mean bars with error bars, especially n < 10 per group → points with intervals, raw points behind (UNC-5).
+- A truncated or log-scaled bar axis → dots, or a zero-based bar (ENC-2).
+- Dual y-axes → aligned panels or an index (ENC-5).
+- A headline the interval does not support, or causal words for observational data (TXT-2).
+- Rainbow/jet on continuous data → viridis or cividis (COL-6).
+- Two bars from a dichotomized observational exposure → scatter with smoother (ENC-8).
+- More than 6 categories in one colour scale → facets, highlight or "Other" (COL-2).
+
+## Strict rules: Bad / Why / Good
+
+| ID | Bad | Why | Good |
+|---|---|---|---|
+| ENC-2 | Bar axis starting at 50 | Bar length is the value; truncation exaggerates differences (Correll 2020) | Zero baseline, or switch to dots |
+| UNC-1 | Point estimates with no interval | Readers treat bare points as certain (Hullman 2020) | Interval on every estimate, or a stated exemption |
+| UNC-2 | Whiskers with no label | Readers cannot tell SE from 95% CI from PI (Hofman; Joslyn) | Label quantity, kind, level, method in the subtitle or caption |
+| UNC-5 | Dynamite plot | Within-the-bar bias; hides the data | Point + interval, raw points at small n |
+| TXT-1 | No n, period or population | Readers under-weight n (Kim et al. 2019) | Subtitle: what, unit, population, n per group, period, interval |
+| COL-2/PAL-1 | Default library palette, 9 hues | Fails CVD separation | Tokens `categorical`, max 6 |
+| COL-3/COL-4 | Colour-only distinction, low-contrast thin lines | WCAG 1.4.11; CVD readers | `mark_safe` colours plus direct labels or shapes |
+| COL-5 | Treatment blue here, orange there | Breaks cross-figure reading | Same category, same colour, project-wide |
+| HET-2 | Subgroups coloured by significance | Rewards noise | Shrunk estimates labelled "partially pooled" / "exploratory" |
+| A11Y-1/2 | No alt text; 9px ticks | Screen readers; legibility floors | L1→L2→L3 alt ≤250 chars; size ≥ tokens `floor` |
+| INT-1/2 | Takeaway only on hover; no static export | Most readers never interact | Complete initial state; static export with a state caption |
+
+The full table, including Default and Advisory rules, is the `resolve.py rules` output. `resolve.py show ID` prints one rule with its evidence.
+
+## Overrides
+
+Users and projects change behaviour without editing this plugin: `.jrviz/rules.yaml` and `.jrviz/tokens.yaml` in the project, `~/.config/jrviz/` for the user, and `overrides` in a figure's sidecar for one figure. Format and guards: `references/overrides.md`. When a user asks to relax a rule for a project, write the override file rather than ignoring the rule.
+
+## Files
+
+| File | Read when |
+|---|---|
+| `references/chart-defaults.md` | Choosing the form, uncertainty display, title wording, number format |
+| `references/sidecar.md` | Writing the sidecar |
+| `references/overrides.md` | Changing rules or tokens for a user or project |
+| `assets/rules.yaml`, `assets/tokens.yaml` | Never directly; use `resolve.py` |
+
+## Not built yet
+
+No generated themes (ggplot2, matplotlib, Vega-Lite), palette validator, spec/render lint or export manifest. Until then, apply tokens by hand in the plot code and check layout by reading the PNG.
