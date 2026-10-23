@@ -1,0 +1,19 @@
+{
+  "figure": "fig.png",
+  "scope": "static",
+  "marks": [
+    "tile"
+  ],
+  "estimand": "session conversion rate (%) by day of week and hour",
+  "design": "descriptive",
+  "population": "all web sessions",
+  "period": "2026-09",
+  "n": {
+    "total": 412000
+  },
+  "unit": "session",
+  "uncertainty_exempt": "all sessions in the month; descriptive rates, no sampling",
+  "headline": "Conversion peaks midday on weekdays",
+  "alt": "Heatmap of conversion rate by day and four-hour block. Highest on weekdays 8 to 16; lowest on weekend nights.",
+  "source": "Web analytics"
+}

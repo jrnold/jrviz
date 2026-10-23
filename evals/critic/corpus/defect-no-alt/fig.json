@@ -1,0 +1,31 @@
+{
+  "figure": "fig.png",
+  "scope": "static",
+  "marks": [
+    "bar",
+    "text"
+  ],
+  "estimand": "count of new accounts by acquisition channel",
+  "design": "descriptive",
+  "population": "all new accounts",
+  "period": "2026-09",
+  "n": {
+    "total": 11960,
+    "per_group": {
+      "Organic search": 4210,
+      "Paid search": 3120,
+      "Partner referral": 1980,
+      "Email newsletter": 1460,
+      "Social": 880,
+      "Display ads": 310
+    }
+  },
+  "unit": "account",
+  "uncertainty_exempt": "complete count of all new accounts; no sampling",
+  "y_scale": {
+    "type": "linear",
+    "zero_included": true
+  },
+  "headline": "Organic search brings in the most signups",
+  "source": "Accounts database"
+}

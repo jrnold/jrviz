@@ -49,6 +49,10 @@ uv run --with pyyaml --with pytest --with matplotlib pytest -q tests
 uv run scripts/build_themes.py --check   # committed themes match tokens.yaml
 ```
 
+## Evals
+
+`evals/` has two suites. The critic suite is a 34-figure seeded-defect corpus, scored for recall and false alarms. The skill suite is six `claude plugin eval` cases, each run with and without the plugin. See [evals/README.md](evals/README.md).
+
 ## Not built yet
 
-Plotly and Observable Plot themes, Python title/save helpers, a CVD-simulation palette validator, spec and render lint, the export manifest and the evaluation harness.
+Plotly and Observable Plot themes, Python title/save helpers, a CVD-simulation palette validator, spec and render lint, and the export manifest.

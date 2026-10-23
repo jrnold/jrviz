@@ -1,0 +1,56 @@
+{
+  "figure": "fig.png",
+  "scope": "static",
+  "marks": [
+    "point",
+    "interval"
+  ],
+  "estimand": "difference in 28-day conversion rate, variant minus control (pp)",
+  "design": "randomized",
+  "population": "new web users",
+  "period": "2026-09-01 to 2026-09-28",
+  "n": {
+    "total": 15000,
+    "per_group": {
+      "control": 6000,
+      "Variant B": 3000,
+      "Variant C": 3000,
+      "Variant D": 3000
+    }
+  },
+  "unit": "user",
+  "interval": {
+    "type": "CI",
+    "levels": [
+      0.5,
+      0.9
+    ],
+    "method": "Welch t",
+    "quantity": "mean_difference"
+  },
+  "null_value": 0,
+  "estimates": [
+    {
+      "label": "Variant C",
+      "value": -0.3,
+      "lower": -1.1,
+      "upper": 0.5
+    },
+    {
+      "label": "Variant D",
+      "value": 0.9,
+      "lower": -0.24,
+      "upper": 2.04
+    },
+    {
+      "label": "Variant B",
+      "value": 1.8,
+      "lower": 0.6,
+      "upper": 3.0,
+      "headline": true
+    }
+  ],
+  "headline": "Variant B raises conversion by 1.8pp",
+  "alt": "Dot plot of conversion difference vs control for three variants with 66% and 95% CIs. B: +1.8pp (0.6 to 3.0); C and D intervals include zero.",
+  "source": "Experiment exp-142"
+}

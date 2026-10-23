@@ -1,0 +1,29 @@
+{
+  "figure": "fig.png",
+  "scope": "static",
+  "marks": [
+    "line",
+    "text"
+  ],
+  "estimand": "weekly signups (thousands) by channel",
+  "design": "descriptive",
+  "population": "all new accounts",
+  "period": "2026-07 to 2026-09",
+  "n": {
+    "total": 105655,
+    "per_group": {
+      "Organic search": 50629,
+      "Paid search": 37589,
+      "Email newsletter": 17437
+    }
+  },
+  "unit": "account",
+  "uncertainty_exempt": "complete weekly counts; no sampling",
+  "y_scale": {
+    "type": "linear",
+    "zero_included": false
+  },
+  "headline": "Organic search is the largest signup channel every week",
+  "alt": "Line chart of weekly signups for three channels over 12 weeks. Organic search is highest throughout; email spikes in week 6.",
+  "source": "Accounts database"
+}

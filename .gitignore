@@ -219,3 +219,5 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 examples/out/
+evals/results/
+evals/critic/results/
