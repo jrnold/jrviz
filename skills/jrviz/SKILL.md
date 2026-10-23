@@ -17,11 +17,20 @@ Scripts live in `${CLAUDE_PLUGIN_ROOT}/skills/jrviz/scripts/` and run with `uv r
    uv run "${CLAUDE_PLUGIN_ROOT}/skills/jrviz/scripts/resolve.py" rules     # merged rule set, with project/user overrides and reasons
    uv run "${CLAUDE_PLUGIN_ROOT}/skills/jrviz/scripts/resolve.py" tokens    # merged colours, fonts, sizes, targets
    ```
-   Use these outputs, not the asset files. If it exits 2, report the override error and stop. Tokens marked `status: provisional` or `null` are undecided; say so when you rely on them.
+   Use these outputs, not the asset files. If it exits 2, report the override error and stop.
 2. **Write the chart contract** in one line before any code: `Question | Estimand (units) | Takeaway the data support | n and unit | Audience (analyst / decision) | Target (doc_full, slide, web, ...) | static or interactive`. Ask at most two questions, only if the estimand or audience is unclear.
 3. **Push back first** if the request hits a trigger below. Offer the compliant form, ask, and if the user insists, record the exception in the sidecar `overrides` with their reason.
 4. **Choose the form and the uncertainty display** from `references/chart-defaults.md`. Default for estimates: horizontal points with nested 66/95 intervals, sorted.
-5. **Build** in the project's stack. Take every colour, font, size and line weight from the resolved tokens; never hand-pick a hex value. Assign colour by role: control is `roles.control`, arms follow `categorical` order, highlight designs use `context` grey plus `accent`. Direct-label series when there are ≤5 of them.
+5. **Build** in the project's stack with the house theme (table below); never hand-pick a hex value. Assign colour by role: control is `roles.control`, arms follow `categorical` order, highlight designs use `context` grey plus `accent`. Direct-label series when there are ≤5 of them, with **text** colours (`palette.json` `text`, R `jrviz_text_colors()`), not the line colours. Draw the null line under the data. Horizontal dot plots move the gridlines to x.
+
+   | Stack | Use |
+   |---|---|
+   | matplotlib / plotnine | `plt.style.use(["${CLAUDE_PLUGIN_ROOT}/skills/jrviz/assets/themes/jrviz-light.mplstyle", "${CLAUDE_PLUGIN_ROOT}/skills/jrviz/assets/themes/jrviz-size-web.mplstyle"])` (also `-dark`; sizes `doc_full`, `doc_half`, `square`, `slide`, `web`, `mobile`, `social`) |
+   | ggplot2 ≥ 4.0 | `source("${CLAUDE_PLUGIN_ROOT}/skills/jrviz/assets/themes/theme_jrviz.R")`, then `theme_jrviz(mode, base_size = jrviz_tokens$targets$web$base_size, grid = "y")`, `jrviz_null_line()`, `jrviz_save(p, file, target = "web")` |
+   | Vega-Lite / Altair | `"config"` from `${CLAUDE_PLUGIN_ROOT}/skills/jrviz/assets/themes/vegalite-light.json` (or `-dark`); Altair: `chart.configure(**config)` |
+   | Anything else | Colours from `${CLAUDE_PLUGIN_ROOT}/skills/jrviz/assets/themes/palette.json` |
+
+   If the project has `.jrviz/tokens.yaml`, generate its own themes first: `uv run "${CLAUDE_PLUGIN_ROOT}/skills/jrviz/scripts/build_themes.py" --out .jrviz/themes`, and use those. Worked examples in all three stacks: `${CLAUDE_PLUGIN_ROOT}/examples/`.
 6. **Write the sidecar** next to the image (`references/sidecar.md`), from the same variables the plot uses.
 7. **Lint:** `uv run "${CLAUDE_PLUGIN_ROOT}/skills/jrviz/scripts/lint_sidecar.py" path/to/figure.json`. Fix every `FAIL`; fix `WARN`s or say why not. Re-run until no failures remain.
 8. **Render and look.** Read the rendered PNG at its final size. Check clipping, overlap, text below the size floor, label collisions, and that the headline matches what the marks show. For a second opinion use the `figure-critic` agent (`/jrviz:critique`).
@@ -65,11 +74,13 @@ Users and projects change behaviour without editing this plugin: `.jrviz/rules.y
 
 | File | Read when |
 |---|---|
+| `references/house-style.md` | The look in one page: colours, type, layout, dark mode |
 | `references/chart-defaults.md` | Choosing the form, uncertainty display, title wording, number format |
 | `references/sidecar.md` | Writing the sidecar |
 | `references/overrides.md` | Changing rules or tokens for a user or project |
+| `assets/themes/` | Generated themes; never edit (change tokens, then `build_themes.py`) |
 | `assets/rules.yaml`, `assets/tokens.yaml` | Never directly; use `resolve.py` |
 
 ## Not built yet
 
-No generated themes (ggplot2, matplotlib, Vega-Lite), palette validator, spec/render lint or export manifest. Until then, apply tokens by hand in the plot code and check layout by reading the PNG.
+No title/save helpers for Python, Plotly or Observable Plot themes, CVD-simulation palette validator, spec/render lint or export manifest. Check layout by reading the PNG.

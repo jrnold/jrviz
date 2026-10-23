@@ -1,42 +1,47 @@
-# jrviz design tokens. Single source for themes, helpers and lint.
-# Values are the recommended options in Part B of the style guide research report
-# (Decisions 2, 3, 6, 8, 9, 10, 11). status: provisional until the decision-picker
-# choices are made; `null` means an open decision, not "none".
+# jrviz design tokens: the house style. Single source for themes, helpers and lint.
+# Values follow the recommended options in Part B of the style guide research report
+# (Decisions 2, 3, 6, 8, 9, 10, 11); contrast ratios are WCAG 2.x against the paper.
+# Themes in assets/themes/ are generated from this file by scripts/build_themes.py.
 # A project overrides any key with .jrviz/tokens.yaml (deep merge; lists replace).
 version: 1
-status: provisional
+status: house-v1
 
 color:
   light:
     paper: "#FFFFFF"
-    ink: "#222222"            # 15.9:1 on paper
+    ink: "#222222"            # 15.9:1
     ink_secondary: "#595959"  # 7.0:1; axis titles, captions, source
-    gridline: "#CCCCCC"       # value axis only, major only; open question 14 (#E5E5E5 alternative)
-    reference_line: "#949494" # zero / null line, 3.03:1, drawn under data
-    tick: "#D9D9D9"           # value axes only
-    context: "#B3B3B3"        # greyed-out series in highlight designs; needs direct labels
+    gridline: "#CCCCCC"       # 1.6:1; value axis only, major only
+    reference_line: "#949494" # 3.0:1; zero / null line, drawn under data
+    tick: "#D9D9D9"           # 1.4:1; value axes only
+    context: "#B3B3B3"        # 2.1:1; greyed-out series in highlight designs, needs direct labels
   dark:
     paper: "#121212"          # keep at or below #1E1E1E (Okabe blue >= 3:1)
-    ink: "#E6E6E6"
-    ink_secondary: null       # open: choose and validate (>= 4.5:1 on #121212)
-    gridline: "#2E2E2E"
-    reference_line: null      # open
-    tick: null                # open
-    context: null             # open
+    ink: "#E6E6E6"            # 15.0:1
+    ink_secondary: "#A6A6A6"  # 7.7:1
+    gridline: "#2E2E2E"       # 1.4:1
+    reference_line: "#6B6B6B" # 3.5:1
+    tick: "#3A3A3A"           # 1.7:1
+    context: "#4A4A4A"        # 2.1:1
   roles:
-    control: "#767676"        # control / baseline arm, 4.54:1 on white
+    control: "#767676"        # control / baseline arm; 4.5:1 on white, 4.1:1 on dark
+    control_text: { light: "#767676", dark: "#7F7F7F" }  # labels: 4.5:1 / 4.7:1
     accent: "#0072B2"         # single-message highlight
     accent_2: "#D55E00"       # second accent
     good_bad: [ "#0072B2", "#D55E00" ]  # never red-green
   categorical:
     # Okabe-Ito positions 1-6 (no yellow). Positions 4-6 need direct labels (COL-3/COL-4).
-    # mark_safe: >= 3:1 on white for thin lines; text_safe: >= 4.5:1 for labels.
-    - { name: blue,           base: "#0072B2", mark_safe: "#0072B2", text_safe: "#0072B2" }
-    - { name: vermillion,     base: "#D55E00", mark_safe: "#D55E00", text_safe: "#C35602" }
-    - { name: bluish_green,   base: "#009E73", mark_safe: "#009E73", text_safe: "#008762" }
-    - { name: reddish_purple, base: "#CC79A7", mark_safe: "#CC79A7", text_safe: "#AD5A89", dark: null }  # dark variant open (PAL-2)
-    - { name: sky_blue,       base: "#56B4E9", mark_safe: "#329ED2", text_safe: "#057EAD" }
-    - { name: orange,         base: "#E69F00", mark_safe: "#C68806", text_safe: "#9D6C06" }
+    # base: fills and points on light paper. dark: on dark paper (reddish purple is lowered to
+    # OKLab L 0.65 for the dark lightness band; sky blue and orange keep their base values,
+    # because darkening them brings orange within dE 8 of vermillion).
+    # mark_safe: >= 3:1 on white for thin lines. text_safe: >= 4.5:1 on white for labels.
+    # dark_text_safe: >= 4.5:1 on dark paper for labels (only blue needs lightening).
+    - { name: blue,           base: "#0072B2", dark: "#0072B2", mark_safe: "#0072B2", text_safe: "#0072B2", dark_text_safe: "#2484C6" }
+    - { name: vermillion,     base: "#D55E00", dark: "#D55E00", mark_safe: "#D55E00", text_safe: "#C35602", dark_text_safe: "#D55E00" }
+    - { name: bluish_green,   base: "#009E73", dark: "#009E73", mark_safe: "#009E73", text_safe: "#008762", dark_text_safe: "#009E73" }
+    - { name: reddish_purple, base: "#CC79A7", dark: "#C2709E", mark_safe: "#CC79A7", text_safe: "#AD5A89", dark_text_safe: "#C2709E" }
+    - { name: sky_blue,       base: "#56B4E9", dark: "#56B4E9", mark_safe: "#329ED2", text_safe: "#057EAD", dark_text_safe: "#56B4E9" }
+    - { name: orange,         base: "#E69F00", dark: "#E69F00", mark_safe: "#C68806", text_safe: "#9D6C06", dark_text_safe: "#E69F00" }
   categorical_max: 6          # 7+ categories: facets, highlight, or "Other" (COL-2)
   highlight_only:
     - { name: yellow, base: "#F0E442", mark_safe: "#A09709", text_safe: "#807900" }  # dark paper or outlined only
@@ -45,36 +50,40 @@ color:
 
 font:
   family: "IBM Plex Sans"
+  fallback: [ "Source Sans 3", "Helvetica", "Arial", "DejaVu Sans" ]
   condensed: "IBM Plex Sans Condensed"
   mono: "IBM Plex Mono"
-  title_serif: null           # open question 4
+  title_family: "IBM Plex Sans"   # all sans; no serif titles
   case: sentence
   numerals: tabular_lining
 
 type_scale:
   # ratio to base size; weight and colour per role
-  title:    { ratio: 1.4,  weight: semibold, color: ink }
-  subtitle: { ratio: 1.1,  weight: regular,  color: ink }
-  label:    { ratio: 1.0,  weight: regular,  color: ink }   # ticks and direct labels
-  axis_title: { ratio: 1.0, weight: regular, color: ink_secondary }
-  caption:  { ratio: 0.85, weight: regular,  color: ink_secondary }
-  base: { print_pt: 9, web_px: 14, slide_px: 18 }
+  title:      { ratio: 1.4,  weight: semibold, color: ink }
+  subtitle:   { ratio: 1.1,  weight: regular,  color: ink }
+  label:      { ratio: 1.0,  weight: regular,  color: ink }   # ticks and direct labels
+  axis_title: { ratio: 1.0,  weight: regular,  color: ink_secondary }
+  caption:    { ratio: 0.85, weight: regular,  color: ink_secondary }
+  base:  { print_pt: 9, web_px: 14, slide_px: 18 }
   floor: { print_pt: 7, web_px: 12, slide_px: 14 }
 
 line:
+  data: { pt: 1.5 }
   gridline: { pt: 0.5, px: 1 }
   reference_line: { pt: 1, px: 1.5 }
   tick: { px: 1 }
+  interval: { thick_pt: 3, thin_pt: 1 }   # nested 66% / 95%
+  point: { size_pt: 5 }
 
 targets:
-  # named export presets used by save helpers and lint
-  doc_full: { width_in: 6.5,  height_in: 4.0,   formats: [pdf, svg, png], dpi: 300, title_mode: document }
-  doc_half: { width_in: 3.2,  height_in: 3.0,   formats: [pdf, svg, png], dpi: 300, title_mode: document }
-  square:   { width_in: 4.0,  height_in: 4.0,   formats: [pdf, svg, png], dpi: 300, title_mode: document }
-  slide:    { width_in: 10.0, height_in: 5.625, formats: [svg, png], dpi: 192, title_mode: image }
-  web:      { width_px: 760,  aspect: 1.6,      formats: [svg, png], title_mode: image }
-  mobile:   { width_px: 365,  height_px: 450,   formats: [svg, png], title_mode: image }
-  social:   { width_px: 1200, height_px: 675,   formats: [png], title_mode: image }
+  # named export presets used by save helpers, theme size overlays and lint
+  doc_full: { width_in: 6.5,  height_in: 4.0,   formats: [pdf, svg, png], dpi: 300, title_mode: document, base: print_pt }
+  doc_half: { width_in: 3.2,  height_in: 3.0,   formats: [pdf, svg, png], dpi: 300, title_mode: document, base: print_pt }
+  square:   { width_in: 4.0,  height_in: 4.0,   formats: [pdf, svg, png], dpi: 300, title_mode: document, base: print_pt }
+  slide:    { width_px: 1920, height_px: 1080,  formats: [svg, png], title_mode: image, base: slide_px }
+  web:      { width_px: 760,  height_px: 475,   formats: [svg, png], title_mode: image, base: web_px }
+  mobile:   { width_px: 365,  height_px: 450,   formats: [svg, png], title_mode: image, base: web_px }
+  social:   { width_px: 1200, height_px: 675,   formats: [png], title_mode: image, base: web_px }
 
 floors:
   # FIG-1, rendered CSS px
@@ -87,8 +96,8 @@ floors:
   max_facet_columns: 5
 
 uncertainty:
-  interval_widths: [0.66, 0.95]   # open question 3 (50/95 alternative)
-  framing: null                   # open: frequentist CI or Bayesian credible interval default
+  interval_widths: [0.66, 0.95]
+  framing: match_method           # label CI vs credible interval from the analysis, never a default
   point_interval: qi
   quantile_dots: { default: 50, small: 20 }
   hops_frame_ms: 400

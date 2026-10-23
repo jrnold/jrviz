@@ -1,7 +1,9 @@
 {
   "name": "jrviz",
-  "description": "Jeff's evidence-graded figure style guide: 47 rules and design tokens with user/project override files, a figure sidecar and its statistical lint (intervals, n, claim checks on headlines), and a figure-critic agent with a /critique command",
-  "version": "0.1.0",
-  "author": { "name": "Jeff Arnold" },
+  "description": "Jeff's evidence-graded figure style guide: a house style (tokens + generated matplotlib, ggplot2 and Vega-Lite themes, light and dark), 47 rules with user/project overrides, a figure sidecar and its statistical lint, and a figure-critic agent with a /critique command",
+  "version": "0.2.0",
+  "author": {
+    "name": "Jeff Arnold"
+  },
   "repository": "https://github.com/jrnold/jrviz"
 }
