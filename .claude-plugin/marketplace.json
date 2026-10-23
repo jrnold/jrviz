@@ -1,0 +1,12 @@
+{
+  "name": "jrviz",
+  "owner": { "name": "Jeff Arnold" },
+  "metadata": { "description": "Marketplace for the jrviz figure style guide plugin" },
+  "plugins": [
+    {
+      "name": "jrviz",
+      "source": "./",
+      "description": "Evidence-graded figure style guide: rules and tokens with project overrides, figure sidecar lint, and a figure-critic agent"
+    }
+  ]
+}
