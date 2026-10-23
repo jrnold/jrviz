@@ -124,3 +124,32 @@ def test_mplstyles_load_in_matplotlib():
     plt = pytest.importorskip("matplotlib.pyplot")
     for f in sorted((SKILL / "assets" / "themes").glob("*.mplstyle")):
         plt.style.use(f)
+
+
+@pytest.mark.parametrize(
+    "override, message",
+    [
+        ({"font": {"family": 'x"); system("touch /tmp/pwned"); ("'}}, "font.family"),
+        ({"font": {"fallback": ["Arial\nsavefig.directory: /tmp"]}}, "font.fallback"),
+        ({"color": {"light": {"paper": "#FFF\naxes.facecolor: red"}}}, "color.light.paper"),
+        ({"color": {"roles": {"control": "red"}}}, "color.roles.control"),
+        ({"color": {"light": {'x = 1; system("id"); y': "#FFFFFF"}}}, "invalid key"),
+        ({"type_scale": {"title": {"ratio": "1.4); system('id'"}}}, "type_scale.title.ratio"),
+        ({"targets": {'web"; system("id"); "': {"width_px": 1, "height_px": 1, "base": "web_px"}}}, "invalid target name"),
+    ],
+)
+def test_untrusted_project_tokens_are_rejected(tmp_path, monkeypatch, capsys, override, message):
+    monkeypatch.setenv("JRVIZ_USER_DIR", str(tmp_path / "none"))
+    (tmp_path / ".git").mkdir()
+    (tmp_path / ".jrviz").mkdir()
+    (tmp_path / ".jrviz" / "tokens.yaml").write_text(yaml.safe_dump(override))
+    out = tmp_path / "themes"
+    assert bt.main(["--project", str(tmp_path), "--out", str(out)]) == 2
+    assert message in capsys.readouterr().err
+    assert not out.exists()  # nothing written
+
+
+def test_r_str_escapes():
+    assert bt.r_str('a"b\\c') == '"a\\"b\\\\c"'
+    with pytest.raises(bt.TokenError):
+        bt.r_str("a\nb")

@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -36,6 +37,89 @@ CSS_DPI = 96  # px targets render at 96 dpi and save at 2x
 def categorical(tokens: dict, mode: str) -> list[str]:
     key = "base" if mode == "light" else "dark"
     return [c[key] for c in tokens["color"]["categorical"]]
+
+
+HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
+NAME = re.compile(r"^[a-z][a-z0-9_]*$")
+SAFE_TEXT = re.compile(r"^[A-Za-z0-9 ._+-]+$")  # font and scheme names
+
+
+class TokenError(ValueError):
+    pass
+
+
+def validate_tokens(tokens: dict) -> None:
+    """Reject token values that could break out of the generated R, mplstyle or JSON files.
+
+    Tokens may come from a project's .jrviz/tokens.yaml, which is untrusted input to
+    code that users then source() or load.
+    """
+    errors = []
+
+    def colour(path: str, v) -> None:
+        if not (isinstance(v, str) and HEX.match(v)):
+            errors.append(f"{path}: expected a #RRGGBB colour, got {v!r}")
+
+    def number(path: str, v) -> None:
+        if isinstance(v, bool) or not isinstance(v, (int, float)):
+            errors.append(f"{path}: expected a number, got {v!r}")
+
+    def text(path: str, v) -> None:
+        if not (isinstance(v, str) and SAFE_TEXT.match(v)):
+            errors.append(f"{path}: only letters, digits, spaces and . _ + - are allowed, got {v!r}")
+
+    col = tokens.get("color", {})
+    for mode in ("light", "dark"):
+        for k, v in col.get(mode, {}).items():
+            if not NAME.match(str(k)):
+                errors.append(f"color.{mode}: invalid key {k!r}")
+            colour(f"color.{mode}.{k}", v)
+    roles = col.get("roles", {})
+    for k in ("control", "accent", "accent_2"):
+        colour(f"color.roles.{k}", roles.get(k))
+    for mode in ("light", "dark"):
+        colour(f"color.roles.control_text.{mode}", (roles.get("control_text") or {}).get(mode))
+    for i, c in enumerate(col.get("categorical", [])):
+        for k in ("base", "dark", "text_safe", "dark_text_safe"):
+            colour(f"color.categorical[{i}].{k}", c.get(k))
+    text("color.sequential.default", col.get("sequential", {}).get("default"))
+    font = tokens.get("font", {})
+    text("font.family", font.get("family"))
+    for i, f in enumerate(font.get("fallback", [])):
+        text(f"font.fallback[{i}]", f)
+    ts = tokens.get("type_scale", {})
+    for role in ("title", "subtitle", "label", "axis_title", "caption"):
+        number(f"type_scale.{role}.ratio", (ts.get(role) or {}).get("ratio"))
+    for k, v in (ts.get("base") or {}).items():
+        number(f"type_scale.base.{k}", v)
+    for path, v in (
+        ("line.data.pt", tokens.get("line", {}).get("data", {}).get("pt")),
+        ("line.gridline.pt", tokens.get("line", {}).get("gridline", {}).get("pt")),
+        ("line.gridline.px", tokens.get("line", {}).get("gridline", {}).get("px")),
+        ("line.reference_line.pt", tokens.get("line", {}).get("reference_line", {}).get("pt")),
+        ("line.reference_line.px", tokens.get("line", {}).get("reference_line", {}).get("px")),
+        ("line.point.size_pt", tokens.get("line", {}).get("point", {}).get("size_pt")),
+    ):
+        number(path, v)
+    for i, w in enumerate(tokens.get("uncertainty", {}).get("interval_widths", [])):
+        number(f"uncertainty.interval_widths[{i}]", w)
+    for name, t in tokens.get("targets", {}).items():
+        if not NAME.match(str(name)):
+            errors.append(f"targets: invalid target name {name!r}")
+        if t.get("base") not in (ts.get("base") or {}):
+            errors.append(f"targets.{name}.base: unknown base {t.get('base')!r}")
+        for k in ("width_in", "height_in", "width_px", "height_px", "dpi"):
+            if k in t:
+                number(f"targets.{name}.{k}", t[k])
+    if errors:
+        raise TokenError("\n".join(errors))
+
+
+def r_str(s: str) -> str:
+    """An R double-quoted string literal. Values are validated first; this is defence in depth."""
+    if any(ord(ch) < 32 for ch in s):
+        raise TokenError(f"control character in {s!r}")
+    return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
 def text_colors(tokens: dict, mode: str) -> list[str]:
@@ -164,11 +248,11 @@ def size_style(tokens: dict, name: str, target: dict) -> str:
 
 
 def r_vec(xs: list) -> str:
-    return "c(" + ", ".join(f'"{x}"' if isinstance(x, str) else repr(x) for x in xs) + ")"
+    return "c(" + ", ".join(r_str(x) if isinstance(x, str) else repr(x) for x in xs) + ")"
 
 
 def r_list(d: dict) -> str:
-    return "list(" + ", ".join(f'{k} = "{v}"' for k, v in d.items()) + ")"
+    return "list(" + ", ".join(f"{k} = {r_str(v)}" for k, v in d.items()) + ")"
 
 
 def ggplot_theme(tokens: dict) -> str:
@@ -196,11 +280,11 @@ jrviz_tokens <- list(
     light = {r_vec(text_colors(tokens, "light"))},
     dark = {r_vec(text_colors(tokens, "dark"))}
   ),
-  control = "{col["roles"]["control"]}",
+  control = {r_str(col["roles"]["control"])},
   control_text = {r_list(col["roles"]["control_text"])},
-  accent = "{col["roles"]["accent"]}",
-  accent_2 = "{col["roles"]["accent_2"]}",
-  family = "{tokens["font"]["family"]}",
+  accent = {r_str(col["roles"]["accent"])},
+  accent_2 = {r_str(col["roles"]["accent_2"])},
+  family = {r_str(tokens["font"]["family"])},
   interval_widths = {r_vec(tokens["uncertainty"]["interval_widths"])},
   targets = list(
     {target_list}
@@ -358,6 +442,7 @@ def vegalite(tokens: dict, mode: str) -> str:
 
 
 def build(tokens: dict) -> dict[str, str]:
+    validate_tokens(tokens)
     files = {f"jrviz-{m}.mplstyle": mplstyle(tokens, m) for m in ("light", "dark")}
     for name, target in tokens["targets"].items():
         files[f"jrviz-size-{name}.mplstyle"] = size_style(tokens, name, target)
@@ -377,8 +462,9 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         tokens = resolve_tokens(args.project)
-    except OverrideError as e:
-        print(f"invalid jrviz override:\n{e}", file=sys.stderr)
+        validate_tokens(tokens)
+    except (OverrideError, TokenError) as e:
+        print(f"invalid jrviz tokens:\n{e}", file=sys.stderr)
         return 2
     files = build(tokens)
 
