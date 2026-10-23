@@ -221,3 +221,5 @@ __marimo__/
 examples/out/
 evals/results/
 evals/critic/results/
+evals/skill/results/
+evals/preflight/results/

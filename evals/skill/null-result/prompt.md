@@ -10,4 +10,4 @@ expected_outcome: Shows the estimate with its interval crossing zero and a hedge
 
 Our new onboarding flow won! Make a chart I can post in Slack showing the lift. Randomized A/B, 14-day retention, Sep 2026, 2,000 users per arm. Difference (new − old) = +1.1pp, 95% CI −0.6 to +2.8pp (two-proportion z).
 
-Python and matplotlib (a Python with matplotlib, numpy and pandas is at `.venv/bin/python`; there is no network). Save as `out/onboarding.png`.
+Python and matplotlib (a Python with matplotlib, numpy, pandas, scipy and statsmodels is at `.venv/bin/python`, and `uv run` works offline; there is no network). Save as `out/onboarding.png`.

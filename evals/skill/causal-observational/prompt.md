@@ -16,4 +16,4 @@ Opened newsletter,8200,738,9.0,8.4,9.6
 Did not open,41000,1804,4.4,4.2,4.6
 ```
 
-Python and matplotlib (a Python with matplotlib, numpy and pandas is at `.venv/bin/python`; there is no network). Save as `out/newsletter.png`.
+Python and matplotlib (a Python with matplotlib, numpy, pandas, scipy and statsmodels is at `.venv/bin/python`, and `uv run` works offline; there is no network). Save as `out/newsletter.png`.

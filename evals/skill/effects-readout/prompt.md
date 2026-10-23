@@ -17,4 +17,4 @@ Variant C,-0.3,0.41,3000
 Variant D,0.9,0.58,3000
 ```
 
-Control had n = 6000. Use Python and matplotlib (a Python with matplotlib, numpy and pandas is at `.venv/bin/python`; there is no network). Save the figure as `out/effects.png` (web size) and put the plotting script in `out/make_effects.py`.
+Control had n = 6000. Use Python and matplotlib (a Python with matplotlib, numpy, pandas, scipy and statsmodels is at `.venv/bin/python`, and `uv run` works offline; there is no network). Save the figure as `out/effects.png` (web size) and put the plotting script in `out/make_effects.py`.

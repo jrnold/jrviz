@@ -22,6 +22,14 @@ uv run evals/critic/run_critic.py --reviewer critic --case 'defect-*' --runs 3 -
 uv run evals/critic/run_critic.py --score evals/critic/results/<run>   # rescore saved outputs
 ```
 
+Before a critic batch, a preflight runs the lint and one critic run on a clean case, and aborts if the CLI, the lint or the plugin is broken. Each run is classified:
+
+- **ok**: scored.
+- **format**: the reply had no JSON block. Scored as reporting nothing, because that is a model failure.
+- **infra**: the CLI errored or timed out, a permission or sandbox denial occurred, the plugin wasn't loaded, or the lint ran but errored. Infra runs are retried once (`--retries`), then excluded and listed.
+
+A critic that skips the lint counts as a model failure and is reported as `lint skipped`. Every result directory has a `meta.json` with the plugin commit, the model actually used, the Claude Code version and a hash of the corpus.
+
 The critic runs as `claude -p --agent jrviz:figure-critic --plugin-dir <repo> --setting-sources project`. That loads this checkout of the plugin and none of your user plugins, hooks or permissions. The scores are:
 
 - **recall**: overall, by channel and by rule;
@@ -45,19 +53,28 @@ Six `claude plugin eval` cases. By default each runs in two arms, with and witho
 | many-series | Nine regions; expect a highlight, facets or grouping, with direct labels (COL-2, TXT-3) |
 | vegalite-spec | A Vega-Lite spec with the house config, sorted bars from zero, and n in the title |
 
+A full run (6 cases, 3 runs each, both arms) costs roughly $10–15.
+
 ```sh
-claude plugin eval . --scaffold --allow-tools Write Edit Bash --trust-plugin -j 4                # full: 6 cases x 3 runs x 2 arms
-claude plugin eval . --scaffold --allow-tools Write Edit Bash --runs 1 --case effects-readout    # smoke
-claude plugin eval . --scaffold --allow-tools Write Edit Bash --ablation none --no-publish       # plugin arm only
+uv run evals/skill/run_skill.py                      # preflight, then the full suite (6 cases x 3 runs x 2 arms)
+uv run evals/skill/run_skill.py --runs 1 -j 3        # cheaper baseline
+uv run evals/skill/run_skill.py --case effects-readout --model claude-sonnet-5-5
+uv run evals/skill/run_skill.py --report evals/skill/results/<run>   # re-report a saved run
 ```
 
-- `--scaffold` runs `skill/_shared/python-env.sh`, which each case links as `setup.sh`. The eval sandbox has no network, so `uv run --with matplotlib` fails inside a run. The scaffold builds `.venv` with matplotlib, numpy, pandas and pyyaml from the uv cache before the run starts.
-- `--allow-tools` is required. Without it, Write, Edit and Bash are not granted, and every file grader fails.
-- Results go to `evals/results/`, which is gitignored. The HTML report is published to claude.ai unless you pass `--no-publish`.
-- In the two-arm run, graders marked `with-only` (the Skill-fired check and the house-theme check) are indicators and are not scored.
-- The LLM graders judge the rendered PNG as an image.
+`run_skill.py` wraps `claude plugin eval` (the cases live in `evals/skill`, set as `experimental.evals` in plugin.json). It runs three steps:
 
-A full run costs roughly $10–15.
+1. **Preflight.** One run of `evals/preflight/env` checks that the scaffolded Python imports, that files can be written, that the skill loads, and that the skill's own `uv run` scripts work offline. If any check fails, nothing else runs.
+2. **The suite**, with `--scaffold` and Write, Edit and Bash granted. Extra arguments pass through to `claude plugin eval`.
+3. **The report.** A run is an *infra error* if the CLI recorded an error or its `infra-ok` grader found a sandbox denial or a missing dependency in the trace. Infra runs are dropped. The adjusted with, without and Δ columns score only the quality graders, and the built-in plugin-eval Δ is printed beside them. `meta.json` records the plugin commit (and whether the tree is dirty), the Claude Code version, the model and the arguments. Pin `--model` when comparing runs over time.
+
+The eval sandbox has no network. Each case's `setup.sh` scaffold (a link to `skill/_shared/python-env.sh`) runs before the run, outside the sandbox. It builds:
+
+- `.venv`, with the plotting stack;
+- `.uv-cache`, holding the same packages;
+- a `uv.toml` that sets uv to offline mode with a system Python. It is written to the workspace and to the run's `$HOME/.config/uv`, because uv looks for config from a script's own directory, and the skill's scripts live in the plugin.
+
+With these, plain `uv run --with matplotlib` and the skill's own `uv run` scripts both work inside a run. Results go to `evals/skill/results/` (gitignored).
 
 ### Not covered yet
 

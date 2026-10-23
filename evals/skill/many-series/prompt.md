@@ -27,4 +27,4 @@ week,NA-East,NA-West,LATAM,UK,DACH,Nordics,France,ANZ,Japan
 13,129,106,83,67,61,26,53,22,37
 ```
 
-Python and matplotlib (a Python with matplotlib, numpy and pandas is at `.venv/bin/python`; there is no network). Save as `out/wau.png`.
+Python and matplotlib (a Python with matplotlib, numpy, pandas, scipy and statsmodels is at `.venv/bin/python`, and `uv run` works offline; there is no network). Save as `out/wau.png`.

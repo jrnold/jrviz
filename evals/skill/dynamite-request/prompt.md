@@ -17,4 +17,4 @@ Tiered,54.80,1.02
 Bundle,53.40,0.98
 ```
 
-Use Python and matplotlib (a Python with matplotlib, numpy and pandas is at `.venv/bin/python`; there is no network). Save it as `out/aov.png`, and tell me briefly what you made.
+Use Python and matplotlib (a Python with matplotlib, numpy, pandas, scipy and statsmodels is at `.venv/bin/python`, and `uv run` works offline; there is no network). Save it as `out/aov.png`, and tell me briefly what you made.
