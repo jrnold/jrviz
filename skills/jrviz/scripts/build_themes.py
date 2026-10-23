@@ -39,9 +39,9 @@ def categorical(tokens: dict, mode: str) -> list[str]:
     return [c[key] for c in tokens["color"]["categorical"]]
 
 
-HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
-NAME = re.compile(r"^[a-z][a-z0-9_]*$")
-SAFE_TEXT = re.compile(r"^[A-Za-z0-9 ._+-]+$")  # font and scheme names
+HEX = re.compile(r"#[0-9A-Fa-f]{6}")  # always used with fullmatch
+NAME = re.compile(r"[a-z][a-z0-9_]*")
+SAFE_TEXT = re.compile(r"[A-Za-z0-9 ._+-]+")  # font and scheme names
 
 
 class TokenError(ValueError):
@@ -57,7 +57,7 @@ def validate_tokens(tokens: dict) -> None:
     errors = []
 
     def colour(path: str, v) -> None:
-        if not (isinstance(v, str) and HEX.match(v)):
+        if not (isinstance(v, str) and HEX.fullmatch(v)):
             errors.append(f"{path}: expected a #RRGGBB colour, got {v!r}")
 
     def number(path: str, v) -> None:
@@ -65,20 +65,24 @@ def validate_tokens(tokens: dict) -> None:
             errors.append(f"{path}: expected a number, got {v!r}")
 
     def text(path: str, v) -> None:
-        if not (isinstance(v, str) and SAFE_TEXT.match(v)):
+        if not (isinstance(v, str) and SAFE_TEXT.fullmatch(v)):
             errors.append(f"{path}: only letters, digits, spaces and . _ + - are allowed, got {v!r}")
 
     col = tokens.get("color", {})
     for mode in ("light", "dark"):
         for k, v in col.get(mode, {}).items():
-            if not NAME.match(str(k)):
+            if not NAME.fullmatch(str(k)):
                 errors.append(f"color.{mode}: invalid key {k!r}")
             colour(f"color.{mode}.{k}", v)
     roles = col.get("roles", {})
     for k in ("control", "accent", "accent_2"):
         colour(f"color.roles.{k}", roles.get(k))
-    for mode in ("light", "dark"):
-        colour(f"color.roles.control_text.{mode}", (roles.get("control_text") or {}).get(mode))
+    control_text = roles.get("control_text")
+    if not (isinstance(control_text, dict) and set(control_text) == {"light", "dark"}):
+        errors.append(f"color.roles.control_text: expected exactly the keys light and dark, got {control_text!r}")
+    else:
+        for mode in ("light", "dark"):
+            colour(f"color.roles.control_text.{mode}", control_text[mode])
     for i, c in enumerate(col.get("categorical", [])):
         for k in ("base", "dark", "text_safe", "dark_text_safe"):
             colour(f"color.categorical[{i}].{k}", c.get(k))
@@ -104,7 +108,7 @@ def validate_tokens(tokens: dict) -> None:
     for i, w in enumerate(tokens.get("uncertainty", {}).get("interval_widths", [])):
         number(f"uncertainty.interval_widths[{i}]", w)
     for name, t in tokens.get("targets", {}).items():
-        if not NAME.match(str(name)):
+        if not NAME.fullmatch(str(name)):
             errors.append(f"targets: invalid target name {name!r}")
         if t.get("base") not in (ts.get("base") or {}):
             errors.append(f"targets.{name}.base: unknown base {t.get('base')!r}")
@@ -252,6 +256,9 @@ def r_vec(xs: list) -> str:
 
 
 def r_list(d: dict) -> str:
+    for k in d:
+        if not (isinstance(k, str) and NAME.fullmatch(k)):
+            raise TokenError(f"invalid R list name {k!r}")
     return "list(" + ", ".join(f"{k} = {r_str(v)}" for k, v in d.items()) + ")"
 
 

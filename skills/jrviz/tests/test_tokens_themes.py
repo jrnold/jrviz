@@ -153,3 +153,25 @@ def test_r_str_escapes():
     assert bt.r_str('a"b\\c') == '"a\\"b\\\\c"'
     with pytest.raises(bt.TokenError):
         bt.r_str("a\nb")
+
+
+@pytest.mark.parametrize(
+    "override, message",
+    [
+        ({"color": {"roles": {"control_text": {"light": "#767676", "dark": "#7F7F7F",
+                                               'x = system("id"); y': "#000000"}}}}, "control_text"),
+        ({"color": {"light": {"paper": "#FFFFFF\n"}}}, "color.light.paper"),
+        ({"font": {"family": "IBM Plex Sans\n"}}, "font.family"),
+        ({"color": {"dark": {"ink\n": "#E6E6E6"}}}, "invalid key"),
+    ],
+)
+def test_trailing_newlines_and_extra_role_keys_rejected(tmp_path, monkeypatch, capsys, override, message):
+    test_untrusted_project_tokens_are_rejected(tmp_path, monkeypatch, capsys, override, message)
+
+
+def test_r_list_rejects_bad_names():
+    with pytest.raises(bt.TokenError):
+        bt.r_list({'x = system("id"); y': "#000000"})
+    with pytest.raises(bt.TokenError):
+        bt.r_list({"ink\n": "#000000"})
+    assert bt.r_list({"light": "#767676"}) == 'list(light = "#767676")'
