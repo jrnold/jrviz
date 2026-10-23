@@ -10,7 +10,7 @@ Usage (from the repo root):
   uv run evals/skill/run_skill.py --report evals/skill/results/<run>   # re-report a saved run
 
 Steps:
-1. Preflight (evals/preflight): one run of the `env` case. Its graders (deps, write,
+1. Preflight (evals/preflight): one run of the `sandbox` case. Its graders (deps, write,
    skill-loads, skill-scripts: the skill's own `uv run` scripts work offline) must all
    pass or nothing else runs.
 2. The suite: `claude plugin eval` with --scaffold and Write/Edit/Bash granted; extra

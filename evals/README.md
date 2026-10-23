@@ -64,7 +64,7 @@ uv run evals/skill/run_skill.py --report evals/skill/results/<run>   # re-report
 
 `run_skill.py` wraps `claude plugin eval` (the cases live in `evals/skill`, set as `experimental.evals` in plugin.json). It runs three steps:
 
-1. **Preflight.** One run of `evals/preflight/env` checks that the scaffolded Python imports, that files can be written, that the skill loads, and that the skill's own `uv run` scripts work offline. If any check fails, nothing else runs.
+1. **Preflight.** One run of `evals/preflight/sandbox` checks that the scaffolded Python imports, that files can be written, that the skill loads, and that the skill's own `uv run` scripts work offline. If any check fails, nothing else runs.
 2. **The suite**, with `--scaffold` and Write, Edit and Bash granted. Extra arguments pass through to `claude plugin eval`.
 3. **The report.** A run is an *infra error* if the CLI recorded an error or its `infra-ok` grader found a sandbox denial or a missing dependency in the trace. Infra runs are dropped. The adjusted with, without and Δ columns score only the quality graders, and the built-in plugin-eval Δ is printed beside them. `meta.json` records the plugin commit (and whether the tree is dirty), the Claude Code version, the model and the arguments. Pin `--model` when comparing runs over time.
 
