@@ -1,7 +1,8 @@
 """Colour math for jrviz token checks (standard library only).
 
-WCAG 2.x relative luminance and contrast ratio, and OKLab lightness (Ottosson 2020),
-used for the lightness bands in PAL-1 (light paper 0.43-0.77, dark paper 0.48-0.67).
+WCAG 2.x relative luminance and contrast ratio; CIELAB L* (D65), used for the PAL-1
+lightness ceiling on light paper (L* <= 85); and OKLab lightness and chroma (Ottosson 2020),
+used for the advisory PAL-1 band (light paper 0.43-0.77, dark paper 0.48-0.67, chroma >= 0.10).
 """
 
 from __future__ import annotations
@@ -24,6 +25,12 @@ def luminance(h: str) -> float:
 def contrast(a: str, b: str) -> float:
     la, lb = sorted((luminance(a), luminance(b)), reverse=True)
     return (la + 0.05) / (lb + 0.05)
+
+
+def cielab_lightness(h: str) -> float:
+    """CIELAB L* (D65 white) from the WCAG relative luminance, which is CIE Y for sRGB."""
+    y = luminance(h)
+    return 116 * y ** (1 / 3) - 16 if y > 216 / 24389 else 24389 / 27 * y
 
 
 def oklab(h: str) -> tuple[float, float, float]:

@@ -100,7 +100,8 @@ rules:
   group: COL
   rule: Categorical palette passes PAL-1; default sequence is Okabe-Ito positions 1–6 (no yellow); 7+
     categories go to facets, highlight or "Other"; never more than 8 hues
-  basis: 'Szafir [E]; bundled-validator run (round 2) [E: computed]; count limit [C/U]'
+  basis: 'Szafir [E]; bundled-validator run (round 2) [E: computed]; yellow excluded by the PAL-1
+    L* ceiling (L* 89) [E]; count limit [C/U]'
   grade:
   - E
   - C
@@ -343,15 +344,20 @@ rules:
   check: semi
 - id: PAL-1
   group: PAL
-  rule: 'Categorical tokens pass two gates on each paper colour: Color Buddy (all pairs ΔE2000 > 10 under
-    deutan, protan and tritan simulation; ≤10 colours) and the bundled `dataviz` validator design (OKLab,
-    Machado 2009; adjacent ΔE ≥ 8, 6–8 only with direct labels; normal-vision ΔE ≥ 15; lightness band
-    L 0.43–0.77 light, 0.48–0.67 dark; chroma ≥ 0.10)'
-  basis: Color Buddy [O]; validator thresholds are in-house, unreferenced [U]
+  rule: 'Categorical tokens pass on each paper colour: Color Buddy (all pairs ΔE2000 > 10 under deutan,
+    protan and tritan simulation; ≤10 colours); the `dataviz` validator design''s separation checks (OKLab,
+    Machado 2009; adjacent ΔE ≥ 8, 6–8 only with direct labels; normal-vision ΔE ≥ 15); contrast by role
+    (marks ≥ 3:1, text ≥ 4.5:1); and, on light paper, fill and point colours at CIELAB L* ≤ 85. The
+    validator''s OKLab lightness band (0.43–0.77 light, 0.48–0.67 dark) and chroma floor (≥ 0.10) only warn'
+  basis: 'L* ceiling: Smart & Szafir 2019, reanalysed by Petroff 2021 (shape judgements slow above L* 84.6
+    for 0.25° markers on white; accuracy falls above L* 92) [E]; Color Buddy [O]; separation thresholds,
+    band and chroma floor are in-house, unreferenced [U]; no study found for a lower lightness bound or a
+    dark-paper band, and Tseng et al. 2024 find lightness variation helps palettes scale'
   grade:
+  - E
   - O
   - U
-  level: Strict
+  level: Strict (separation, contrast, L* ceiling), Advisory (band, chroma)
   scope: Both
   check: auto
 - id: PAL-2

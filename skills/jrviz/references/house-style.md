@@ -23,7 +23,7 @@ Quiet editorial: white paper, light value-axis gridlines, no frame, left-aligned
 | Control | `#767676` | `#767676` | Control or baseline arm (labels `#7F7F7F` on dark) |
 | Accent | `#0072B2` | `#0072B2` | The one series the figure is about |
 
-Categorical sequence, in order (Okabe-Ito positions 1–6): blue `#0072B2`, vermillion `#D55E00`, bluish green `#009E73`, reddish purple `#CC79A7` (dark `#C2709E`), sky blue `#56B4E9`, orange `#E69F00`. At most 6; beyond that, facet, highlight or group into "Other". Yellow only as a highlight on dark paper or with an outline.
+Categorical sequence, in order (Okabe-Ito positions 1–6): blue `#0072B2`, vermillion `#D55E00`, bluish green `#009E73`, reddish purple `#CC79A7` (dark `#C2709E`), sky blue `#56B4E9`, orange `#E69F00`. At most 6; beyond that, facet, highlight or group into "Other". Yellow only as a highlight on dark paper or with an outline: at CIELAB L\* 89 it is above the L\* 85 ceiling for marks on white (PAL-1).
 
 Direct labels use the text-safe colour for their series (≥ 4.5:1): on white, vermillion `#C35602`, green `#008762`, purple `#AD5A89`, sky `#057EAD`, orange `#9D6C06`; on dark, blue `#2484C6`. Positions 4–6 always need direct labels or shapes: sky blue and orange are below 3:1 on white, and purple is the closest pair to bluish green under deuteranopia (COL-3, COL-4).
 
