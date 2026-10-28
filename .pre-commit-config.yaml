@@ -68,3 +68,12 @@ repos:
     hooks:
       - id: typos
         args: [--force-exclude]  # report only; `typos -w` fixes
+
+  - repo: local
+    hooks:
+      - id: claude-plugin-validate
+        name: claude plugin validate
+        entry: claude plugin validate .
+        language: system
+        files: (^|/)(\.claude-plugin/[^/]+\.json|SKILL\.md|agents/[^/]+\.md|commands/[^/]+\.md)$
+        pass_filenames: false
