@@ -95,10 +95,14 @@ def apply_overrides(rules: dict[str, dict], overrides: dict, source: str) -> lis
             continue
         rule = rules[rid]
         if is_protected(rule) and not reason:
-            errors.append(f"{source}: disable {rid}: a reason is required ({rule['level']}, grade {rule.get('grade')})")
+            errors.append(
+                f"{source}: disable {rid}: a reason is required ({rule['level']}, grade {rule.get('grade')})"
+            )
             continue
         if is_integrity(rule) and not allow_integrity:
-            errors.append(f"{source}: disable {rid}: Strict [E] rule; set allow_integrity_override: true to disable it")
+            errors.append(
+                f"{source}: disable {rid}: Strict [E] rule; set allow_integrity_override: true to disable it"
+            )
             continue
         rule["enabled"] = False
         rule["overrides"].append({"source": source, "action": "disable", "reason": reason})
@@ -111,10 +115,14 @@ def apply_overrides(rules: dict[str, dict], overrides: dict, source: str) -> lis
         rule = rules[rid]
         changes = {k: v for k, v in item.items() if k in ("rule", "level", "scope", "check")}
         if not changes:
-            errors.append(f"{source}: modify {rid}: nothing to change (rule, level, scope or check)")
+            errors.append(
+                f"{source}: modify {rid}: nothing to change (rule, level, scope or check)"
+            )
             continue
         if is_protected(rule) and not reason:
-            errors.append(f"{source}: modify {rid}: a reason is required ({rule['level']}, grade {rule.get('grade')})")
+            errors.append(
+                f"{source}: modify {rid}: a reason is required ({rule['level']}, grade {rule.get('grade')})"
+            )
             continue
         if "level" in changes and changes["level"] not in LEVELS:
             errors.append(f"{source}: modify {rid}: level must be one of {LEVELS}")
@@ -125,10 +133,14 @@ def apply_overrides(rules: dict[str, dict], overrides: dict, source: str) -> lis
             and LEVELS.index(changes["level"]) > LEVELS.index("Strict")
             and not allow_integrity
         ):
-            errors.append(f"{source}: modify {rid}: weakening a Strict [E] rule needs allow_integrity_override: true")
+            errors.append(
+                f"{source}: modify {rid}: weakening a Strict [E] rule needs allow_integrity_override: true"
+            )
             continue
         rule.update(changes)
-        rule["overrides"].append({"source": source, "action": "modify", "changes": changes, "reason": reason})
+        rule["overrides"].append(
+            {"source": source, "action": "modify", "changes": changes, "reason": reason}
+        )
 
     for item in overrides.get("add", []) or []:
         rid = item.get("id")
@@ -216,7 +228,9 @@ def format_rule(r: dict) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("rules", "tokens", "show"):
         p = sub.add_parser(name)

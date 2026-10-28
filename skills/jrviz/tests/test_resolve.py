@@ -37,12 +37,16 @@ def test_plugin_rules_are_well_formed():
 
 def test_no_overrides_gives_plugin_rules(project):
     rules = r.resolve_rules(project / "repo")
-    assert len(rules) == 47 and all(x["enabled"] and x["source"] == "plugin" for x in rules.values())
+    assert len(rules) == 47 and all(
+        x["enabled"] and x["source"] == "plugin" for x in rules.values()
+    )
 
 
 def test_project_overrides_user(project):
     write(project / "user" / "rules.yaml", {"modify": [{"id": "ENC-7", "level": "Advisory"}]})
-    write(project / "repo" / ".jrviz" / "rules.yaml", {"modify": [{"id": "ENC-7", "level": "Strict"}]})
+    write(
+        project / "repo" / ".jrviz" / "rules.yaml", {"modify": [{"id": "ENC-7", "level": "Strict"}]}
+    )
     rule = r.resolve_rules(project / "repo")["ENC-7"]
     assert rule["level"] == "Strict"
     assert [o["source"].split()[0] for o in rule["overrides"]] == ["user", "project"]
@@ -56,7 +60,13 @@ def test_project_found_from_subdirectory(project):
 
 
 def test_add_house_rule(project):
-    house = {"id": "HOUSE-1", "rule": "Treatment is vermillion", "level": "Strict", "scope": "Both", "check": "auto"}
+    house = {
+        "id": "HOUSE-1",
+        "rule": "Treatment is vermillion",
+        "level": "Strict",
+        "scope": "Both",
+        "check": "auto",
+    }
     write(project / "repo" / ".jrviz" / "rules.yaml", {"add": [house]})
     rule = r.resolve_rules(project / "repo")["HOUSE-1"]
     assert rule["source"].startswith("project") and rule["base_level"] == "Strict"
@@ -67,13 +77,39 @@ def test_add_house_rule(project):
     [
         ({"disable": [{"id": "COL-3"}]}, "a reason is required"),  # Strict [C]
         ({"disable": [{"id": "ENC-1"}]}, "a reason is required"),  # Default [E]
-        ({"disable": [{"id": "UNC-5", "reason": "journal"}]}, "allow_integrity_override"),  # Strict [E]
-        ({"modify": [{"id": "ENC-2", "level": "Default", "reason": "x"}]}, "allow_integrity_override"),
+        (
+            {"disable": [{"id": "UNC-5", "reason": "journal"}]},
+            "allow_integrity_override",
+        ),  # Strict [E]
+        (
+            {"modify": [{"id": "ENC-2", "level": "Default", "reason": "x"}]},
+            "allow_integrity_override",
+        ),
         ({"modify": [{"id": "ENC-7", "level": "Sometimes"}]}, "level must be one of"),
         ({"modify": [{"id": "ENC-7"}]}, "nothing to change"),
         ({"disable": [{"id": "NOPE-1"}]}, "unknown rule"),
-        ({"add": [{"id": "ENC-1", "rule": "x", "level": "Strict", "scope": "Both", "check": "auto"}]}, "already exists"),
-        ({"add": [{"id": "H-1", "rule": "x", "level": "Strict", "scope": "Print", "check": "auto"}]}, "invalid scope"),
+        (
+            {
+                "add": [
+                    {
+                        "id": "ENC-1",
+                        "rule": "x",
+                        "level": "Strict",
+                        "scope": "Both",
+                        "check": "auto",
+                    }
+                ]
+            },
+            "already exists",
+        ),
+        (
+            {
+                "add": [
+                    {"id": "H-1", "rule": "x", "level": "Strict", "scope": "Print", "check": "auto"}
+                ]
+            },
+            "invalid scope",
+        ),
     ],
 )
 def test_invalid_overrides(project, override, message):
@@ -85,24 +121,35 @@ def test_invalid_overrides(project, override, message):
 def test_integrity_override_allowed_with_flag(project):
     write(
         project / "repo" / ".jrviz" / "rules.yaml",
-        {"allow_integrity_override": True, "disable": [{"id": "UNC-5", "reason": "journal template"}]},
+        {
+            "allow_integrity_override": True,
+            "disable": [{"id": "UNC-5", "reason": "journal template"}],
+        },
     )
     assert r.resolve_rules(project / "repo")["UNC-5"]["enabled"] is False
 
 
 def test_extends_none(project):
-    write(project / "repo" / ".jrviz" / "rules.yaml", {
-        "extends": "none",
-        "add": [{"id": "H-1", "rule": "x", "level": "Default", "scope": "Both", "check": "judgment"}],
-    })
+    write(
+        project / "repo" / ".jrviz" / "rules.yaml",
+        {
+            "extends": "none",
+            "add": [
+                {"id": "H-1", "rule": "x", "level": "Default", "scope": "Both", "check": "judgment"}
+            ],
+        },
+    )
     assert list(r.resolve_rules(project / "repo")) == ["H-1"]
 
 
 def test_tokens_deep_merge(project):
-    write(project / "repo" / ".jrviz" / "tokens.yaml", {
-        "color": {"roles": {"control": "#666666"}},
-        "uncertainty": {"interval_widths": [0.5, 0.95]},
-    })
+    write(
+        project / "repo" / ".jrviz" / "tokens.yaml",
+        {
+            "color": {"roles": {"control": "#666666"}},
+            "uncertainty": {"interval_widths": [0.5, 0.95]},
+        },
+    )
     tokens = r.resolve_tokens(project / "repo")
     assert tokens["color"]["roles"]["control"] == "#666666"
     assert tokens["color"]["roles"]["accent"] == "#0072B2"  # untouched sibling kept

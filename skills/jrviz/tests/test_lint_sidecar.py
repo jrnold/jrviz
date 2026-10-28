@@ -20,7 +20,12 @@ CLEAN = {
     "period": "2026-09-01 to 2026-09-28",
     "n": {"total": 12000, "per_group": {"control": 6000, "B": 3000, "C": 3000}},
     "unit": "user",
-    "interval": {"type": "CI", "levels": [0.66, 0.95], "method": "Welch t", "quantity": "mean_difference"},
+    "interval": {
+        "type": "CI",
+        "levels": [0.66, 0.95],
+        "method": "Welch t",
+        "quantity": "mean_difference",
+    },
     "y_scale": {"type": "linear", "zero_included": True},
     "null_value": 0,
     "estimates": [
@@ -66,10 +71,33 @@ def test_clean_twin_has_no_findings(env):
         ({"n": {"per_group": {"a": 1}}}, {("TXT-1", "fail")}),
         ({"interval": None}, {("UNC-1", "fail")}),
         ({"interval": {"type": "CI", "levels": [0.66, 0.95]}}, {("UNC-2", "fail")}),
-        ({"interval": {"type": "whiskers", "levels": [0.66, 0.95], "method": "?", "quantity": "mean"}}, {("UNC-2", "fail")}),
-        ({"interval": {"type": "CI", "levels": [0.5, 0.95], "method": "Welch t", "quantity": "mean_difference"}}, {("UNC-3", "warn")}),
+        (
+            {
+                "interval": {
+                    "type": "whiskers",
+                    "levels": [0.66, 0.95],
+                    "method": "?",
+                    "quantity": "mean",
+                }
+            },
+            {("UNC-2", "fail")},
+        ),
+        (
+            {
+                "interval": {
+                    "type": "CI",
+                    "levels": [0.5, 0.95],
+                    "method": "Welch t",
+                    "quantity": "mean_difference",
+                }
+            },
+            {("UNC-3", "warn")},
+        ),
         ({"marks": ["bar", "interval"]}, {("UNC-5", "fail")}),
-        ({"marks": ["bar", "point"], "y_scale": {"type": "linear", "zero_included": False}}, {("ENC-2", "fail")}),
+        (
+            {"marks": ["bar", "point"], "y_scale": {"type": "linear", "zero_included": False}},
+            {("ENC-2", "fail")},
+        ),
         ({"alt": None}, {("A11Y-1", "fail")}),
         ({"alt": "x" * 251}, {("A11Y-1", "fail")}),
         ({"source": None}, {("TXT-4", "warn")}),
@@ -90,11 +118,18 @@ def test_directional_headline_with_null_interval(env):
 def test_causal_wording_needs_randomized_design(env):
     sc = variant(design="observational", headline="Email reminders drive higher conversion")
     assert fired(sc, env) == {("TXT-2", "warn")}
-    assert fired(variant(design="observational", headline="Ride-share drivers convert more often"), env) == set()
+    assert (
+        fired(
+            variant(design="observational", headline="Ride-share drivers convert more often"), env
+        )
+        == set()
+    )
 
 
 def test_individual_wording_and_post_hoc(env):
-    assert fired(variant(headline="Every user converts 1.8pp more with B"), env) == {("TXT-2", "warn")}
+    assert fired(variant(headline="Every user converts 1.8pp more with B"), env) == {
+        ("TXT-2", "warn")
+    }
     sub = variant(claim={"subgroup": True})
     assert fired(sub, env) == {("TXT-2", "warn")}
     sub["headline"] = "Exploratory: variant B raises conversion by 1.8pp"
@@ -104,8 +139,14 @@ def test_individual_wording_and_post_hoc(env):
 def test_decision_figures(env):
     bare = variant(decision={"threshold": 0.5})
     assert fired(bare, env) == {("DEC-1", "warn"), ("DEC-2", "warn")}
-    full = variant(decision={"threshold": 0.5, "baseline": "keep control", "display": ["quantile_dotplot"],
-                             "plain_language": "B beats the threshold in about 9 of 10 scenarios"})
+    full = variant(
+        decision={
+            "threshold": 0.5,
+            "baseline": "keep control",
+            "display": ["quantile_dotplot"],
+            "plain_language": "B beats the threshold in about 9 of 10 scenarios",
+        }
+    )
     assert fired(full, env) == set()
 
 
@@ -122,7 +163,9 @@ def test_interactive_scope(env):
 
 
 def test_sidecar_override_needs_reason(env):
-    sc = variant(marks=["bar", "interval"], overrides=[{"id": "UNC-5", "reason": "journal template"}])
+    sc = variant(
+        marks=["bar", "interval"], overrides=[{"id": "UNC-5", "reason": "journal template"}]
+    )
     assert fired(sc, env) == {("UNC-5", "overridden")}
     sc["overrides"] = [{"id": "UNC-5"}]
     assert fired(sc, env) == {("UNC-5", "fail")}

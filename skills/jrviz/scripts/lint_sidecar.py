@@ -49,7 +49,9 @@ CAUSAL = re.compile(
     r"because of|due to|effect of|impact of|boost(s|ed|ing)?)\b",
     re.I,
 )
-INDIVIDUAL = re.compile(r"\b(each|every|any) (user|customer|person|patient|student|member)s?\b|\byou will\b", re.I)
+INDIVIDUAL = re.compile(
+    r"\b(each|every|any) (user|customer|person|patient|student|member)s?\b|\byou will\b", re.I
+)
 EXPLORATORY = re.compile(r"\b(exploratory|post[- ]hoc|not pre-?registered|subgroup)\b", re.I)
 
 
@@ -79,12 +81,21 @@ def check(sc: dict, tokens: dict) -> list[dict]:
     shows_estimates = bool(estimates) or bool(marks & {"point", "bar"} and sc.get("estimand"))
     has_interval = interval.get("type") not in (None, "none")
     if shows_estimates and not has_interval and not sc.get("uncertainty_exempt"):
-        out.append(finding("UNC-1", "estimates are shown without an interval and no uncertainty_exempt reason"))
+        out.append(
+            finding(
+                "UNC-1", "estimates are shown without an interval and no uncertainty_exempt reason"
+            )
+        )
 
     # UNC-2: interval is fully labelled
     if has_interval:
         if interval["type"] not in INTERVAL_TYPES:
-            out.append(finding("UNC-2", f"interval.type {interval['type']!r} is not one of {sorted(INTERVAL_TYPES)}"))
+            out.append(
+                finding(
+                    "UNC-2",
+                    f"interval.type {interval['type']!r} is not one of {sorted(INTERVAL_TYPES)}",
+                )
+            )
         absent = [k for k in ("levels", "method", "quantity") if not interval.get(k)]
         if absent:
             out.append(finding("UNC-2", f"interval is missing {', '.join(absent)}"))
@@ -94,12 +105,22 @@ def check(sc: dict, tokens: dict) -> list[dict]:
     # UNC-3: default nested widths from tokens
     widths = (tokens.get("uncertainty") or {}).get("interval_widths")
     levels = interval.get("levels")
-    if has_interval and "interval" in marks and widths and levels and sorted(levels) != sorted(widths):
+    if (
+        has_interval
+        and "interval" in marks
+        and widths
+        and levels
+        and sorted(levels) != sorted(widths)
+    ):
         out.append(finding("UNC-3", f"interval levels {levels} differ from the default {widths}"))
 
     # UNC-5: no bar + error bar
     if "bar" in marks and "interval" in marks:
-        out.append(finding("UNC-5", "bars with interval whiskers (dynamite plot); use points with intervals"))
+        out.append(
+            finding(
+                "UNC-5", "bars with interval whiskers (dynamite plot); use points with intervals"
+            )
+        )
 
     # ENC-2: bars and areas start at zero on a linear scale
     y = sc.get("y_scale") or {}
@@ -117,13 +138,25 @@ def check(sc: dict, tokens: dict) -> list[dict]:
         crosses = [
             e.get("label", "?")
             for e in cited
-            if e.get("lower") is not None and e.get("upper") is not None and e["lower"] <= null <= e["upper"]
+            if e.get("lower") is not None
+            and e.get("upper") is not None
+            and e["lower"] <= null <= e["upper"]
         ]
         if DIRECTIONAL.search(headline) and not HEDGED.search(headline):
             if crosses and len(crosses) == len(cited):
-                out.append(finding("TXT-2", f"directional headline but the interval includes {null} ({', '.join(crosses)})"))
+                out.append(
+                    finding(
+                        "TXT-2",
+                        f"directional headline but the interval includes {null} ({', '.join(crosses)})",
+                    )
+                )
             elif not cited:
-                out.append(finding("TXT-2", "directional headline with no estimates in the sidecar to support it"))
+                out.append(
+                    finding(
+                        "TXT-2",
+                        "directional headline with no estimates in the sidecar to support it",
+                    )
+                )
         if CAUSAL.search(headline) and sc.get("design") != "randomized":
             out.append(finding("TXT-2", f"causal wording with design {sc.get('design')!r}"))
         if INDIVIDUAL.search(headline):
@@ -138,14 +171,20 @@ def check(sc: dict, tokens: dict) -> list[dict]:
         display = set(dec.get("display") or [])
         if not display & {"quantile_dotplot", "probability", "predictive_interval", "ensemble"}:
             out.append(finding("DEC-1", "decision figure shows only a point and interval"))
-        absent = [k for k in ("threshold", "baseline", "plain_language") if dec.get(k) in (None, "")]
+        absent = [
+            k for k in ("threshold", "baseline", "plain_language") if dec.get(k) in (None, "")
+        ]
         if absent:
             out.append(finding("DEC-2", f"decision figure is missing {', '.join(absent)}"))
 
     # HET-2: individual effects are labelled
     ind = sc.get("individual_effects")
     if ind and (ind.get("label") or "").lower() not in ("model-based", "illustrative"):
-        out.append(finding("HET-2", "individual effects shown without a 'model-based' or 'illustrative' label"))
+        out.append(
+            finding(
+                "HET-2", "individual effects shown without a 'model-based' or 'illustrative' label"
+            )
+        )
 
     # A11Y-1: alt text
     alt = sc.get("alt") or ""
@@ -191,7 +230,9 @@ def lint(sc: dict, rules: dict, tokens: dict) -> list[dict]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("sidecar", type=Path)
     ap.add_argument("--project", type=Path, default=None)
     ap.add_argument("--json", action="store_true")
@@ -215,12 +256,19 @@ def main(argv: list[str] | None = None) -> int:
 
     results = lint(sc, rules, tokens)
     if args.json:
-        print(json.dumps({"sidecar": str(args.sidecar), "findings": results}, indent=2, ensure_ascii=False))
+        print(
+            json.dumps(
+                {"sidecar": str(args.sidecar), "findings": results}, indent=2, ensure_ascii=False
+            )
+        )
     else:
         for f in results:
             extra = f"  (reason: {f['reason']})" if "reason" in f else ""
             print(f"{f['severity'].upper():10} {f['rule']:7} {f['message']}{extra}")
-        counts = {s: sum(f["severity"] == s for f in results) for s in ("fail", "warn", "note", "overridden")}
+        counts = {
+            s: sum(f["severity"] == s for f in results)
+            for s in ("fail", "warn", "note", "overridden")
+        }
         print(", ".join(f"{v} {k}" for k, v in counts.items()))
     return 1 if any(f["severity"] == "fail" for f in results) else 0
 

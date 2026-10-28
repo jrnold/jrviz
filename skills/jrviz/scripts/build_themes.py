@@ -66,7 +66,9 @@ def validate_tokens(tokens: dict) -> None:
 
     def text(path: str, v) -> None:
         if not (isinstance(v, str) and SAFE_TEXT.fullmatch(v)):
-            errors.append(f"{path}: only letters, digits, spaces and . _ + - are allowed, got {v!r}")
+            errors.append(
+                f"{path}: only letters, digits, spaces and . _ + - are allowed, got {v!r}"
+            )
 
     col = tokens.get("color", {})
     for mode in ("light", "dark"):
@@ -79,7 +81,9 @@ def validate_tokens(tokens: dict) -> None:
         colour(f"color.roles.{k}", roles.get(k))
     control_text = roles.get("control_text")
     if not (isinstance(control_text, dict) and set(control_text) == {"light", "dark"}):
-        errors.append(f"color.roles.control_text: expected exactly the keys light and dark, got {control_text!r}")
+        errors.append(
+            f"color.roles.control_text: expected exactly the keys light and dark, got {control_text!r}"
+        )
     else:
         for mode in ("light", "dark"):
             colour(f"color.roles.control_text.{mode}", control_text[mode])
@@ -267,11 +271,13 @@ def ggplot_theme(tokens: dict) -> str:
     targets = {}
     for name, t in tokens["targets"].items():
         w, h, base, dpi = target_scale(tokens, t)
-        targets[name] = f"list(width = {w:.4g}, height = {h:.4g}, base_size = {base:.3g}, dpi = {dpi})"
+        targets[name] = (
+            f"list(width = {w:.4g}, height = {h:.4g}, base_size = {base:.3g}, dpi = {dpi})"
+        )
     target_list = ",\n    ".join(f"{k} = {v}" for k, v in targets.items())
     ts = tokens["type_scale"]
     ln = tokens["line"]
-    return f'''# {HEADER}
+    return f"""# {HEADER}
 # jrviz theme for ggplot2 >= 4.0. Source this file, then:
 #   ggplot(...) + ... + theme_jrviz()            # or set_theme(theme_jrviz())
 #   jrviz_save(p, "fig.png", target = "doc_full")
@@ -374,7 +380,7 @@ jrviz_save <- function(plot, filename, target = "doc_full", width = NULL, height
   ggplot2::ggsave(filename, plot, width = width %||% t$width, height = height %||% t$height, units = "in",
                   dpi = t$dpi, device = device, ...)
 }}
-'''
+"""
 
 
 def vegalite(tokens: dict, mode: str) -> str:
@@ -442,7 +448,10 @@ def vegalite(tokens: dict, mode: str) -> str:
         "mark": {"color": tokens["color"]["roles"]["accent"]},
         "line": {"strokeWidth": 2, "strokeCap": "round"},
         "point": {"filled": True, "size": 50, "opacity": 1},
-        "rule": {"color": c["reference_line"], "strokeWidth": tokens["line"]["reference_line"]["px"]},
+        "rule": {
+            "color": c["reference_line"],
+            "strokeWidth": tokens["line"]["reference_line"]["px"],
+        },
         "text": {"color": c["ink"], "fontSize": base},
     }
     return json.dumps({"config": cfg}, indent=2) + "\n"
@@ -461,7 +470,9 @@ def build(tokens: dict) -> dict[str, str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("--project", type=Path, default=None)
     ap.add_argument("--out", type=Path, default=SKILL_DIR / "assets" / "themes")
     ap.add_argument("--check", action="store_true")
@@ -476,7 +487,11 @@ def main(argv: list[str] | None = None) -> int:
     files = build(tokens)
 
     if args.check:
-        stale = [n for n, text in files.items() if not (args.out / n).is_file() or (args.out / n).read_text() != text]
+        stale = [
+            n
+            for n, text in files.items()
+            if not (args.out / n).is_file() or (args.out / n).read_text() != text
+        ]
         for n in stale:
             print(f"stale: {args.out / n}")
         return 1 if stale else 0

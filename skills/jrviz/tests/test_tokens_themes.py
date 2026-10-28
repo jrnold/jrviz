@@ -57,7 +57,9 @@ def test_reference_line_and_control_meet_mark_contrast(mode):
 def test_gridlines_and_context_stay_quiet(mode):
     paper = COL[mode]["paper"]
     assert contrast(COL[mode]["gridline"], paper) < 2
-    assert contrast(COL[mode]["context"], paper) < 3  # context grey is deliberately low; needs labels
+    assert (
+        contrast(COL[mode]["context"], paper) < 3
+    )  # context grey is deliberately low; needs labels
 
 
 def test_categorical_contrast_on_both_papers():
@@ -109,14 +111,22 @@ def test_good_bad_is_not_red_green():
 def test_committed_themes_are_up_to_date(tmp_path, monkeypatch):
     monkeypatch.setenv("JRVIZ_USER_DIR", str(tmp_path / "none"))
     (tmp_path / ".git").mkdir()
-    assert bt.main(["--project", str(tmp_path), "--out", str(SKILL / "assets" / "themes"), "--check"]) == 0
+    assert (
+        bt.main(["--project", str(tmp_path), "--out", str(SKILL / "assets" / "themes"), "--check"])
+        == 0
+    )
 
 
 def test_generated_files_reflect_tokens():
     files = bt.build({**TOKENS, "_sources": ["plugin"]})
     light = files["jrviz-light.mplstyle"]
-    assert "axes.prop_cycle: cycler('color', ['0072B2', 'D55E00', '009E73', 'CC79A7', '56B4E9', 'E69F00'])" in light
-    assert "#" not in light.split("\n", 2)[2]  # '#' starts a comment in mplstyle; only header lines use it
+    assert (
+        "axes.prop_cycle: cycler('color', ['0072B2', 'D55E00', '009E73', 'CC79A7', '56B4E9', 'E69F00'])"
+        in light
+    )
+    assert (
+        "#" not in light.split("\n", 2)[2]
+    )  # '#' starts a comment in mplstyle; only header lines use it
     vl = json.loads(files["vegalite-dark.json"])["config"]
     assert vl["background"] == "#121212"
     assert vl["range"]["category"][3] == "#C2709E"
@@ -129,7 +139,9 @@ def test_project_token_override_changes_themes(tmp_path, monkeypatch):
     monkeypatch.setenv("JRVIZ_USER_DIR", str(tmp_path / "none"))
     (tmp_path / ".git").mkdir()
     (tmp_path / ".jrviz").mkdir()
-    (tmp_path / ".jrviz" / "tokens.yaml").write_text(yaml.safe_dump({"color": {"light": {"paper": "#FAFAFA"}}}))
+    (tmp_path / ".jrviz" / "tokens.yaml").write_text(
+        yaml.safe_dump({"color": {"light": {"paper": "#FAFAFA"}}})
+    )
     out = tmp_path / ".jrviz" / "themes"
     assert bt.main(["--project", str(tmp_path), "--out", str(out)]) == 0
     assert "axes.facecolor: FAFAFA" in (out / "jrviz-light.mplstyle").read_text()
@@ -151,7 +163,14 @@ def test_mplstyles_load_in_matplotlib():
         ({"color": {"roles": {"control": "red"}}}, "color.roles.control"),
         ({"color": {"light": {'x = 1; system("id"); y': "#FFFFFF"}}}, "invalid key"),
         ({"type_scale": {"title": {"ratio": "1.4); system('id'"}}}, "type_scale.title.ratio"),
-        ({"targets": {'web"; system("id"); "': {"width_px": 1, "height_px": 1, "base": "web_px"}}}, "invalid target name"),
+        (
+            {
+                "targets": {
+                    'web"; system("id"); "': {"width_px": 1, "height_px": 1, "base": "web_px"}
+                }
+            },
+            "invalid target name",
+        ),
     ],
 )
 def test_untrusted_project_tokens_are_rejected(tmp_path, monkeypatch, capsys, override, message):
@@ -174,14 +193,28 @@ def test_r_str_escapes():
 @pytest.mark.parametrize(
     "override, message",
     [
-        ({"color": {"roles": {"control_text": {"light": "#767676", "dark": "#7F7F7F",
-                                               'x = system("id"); y': "#000000"}}}}, "control_text"),
+        (
+            {
+                "color": {
+                    "roles": {
+                        "control_text": {
+                            "light": "#767676",
+                            "dark": "#7F7F7F",
+                            'x = system("id"); y': "#000000",
+                        }
+                    }
+                }
+            },
+            "control_text",
+        ),
         ({"color": {"light": {"paper": "#FFFFFF\n"}}}, "color.light.paper"),
         ({"font": {"family": "IBM Plex Sans\n"}}, "font.family"),
         ({"color": {"dark": {"ink\n": "#E6E6E6"}}}, "invalid key"),
     ],
 )
-def test_trailing_newlines_and_extra_role_keys_rejected(tmp_path, monkeypatch, capsys, override, message):
+def test_trailing_newlines_and_extra_role_keys_rejected(
+    tmp_path, monkeypatch, capsys, override, message
+):
     test_untrusted_project_tokens_are_rejected(tmp_path, monkeypatch, capsys, override, message)
 
 
