@@ -38,11 +38,11 @@ add:
 
 Guards, enforced by `resolve.py` (it exits 2 and names the problem):
 
-- Disabling or modifying a **Strict** rule or any rule graded **[E]** needs a
+- Disabling or modifying a **Strict** rule or any rule graded **\[E\]** needs a
   `reason`.
-- Disabling a rule that is both **Strict and [E]**, or lowering its level, also
-  needs `allow_integrity_override: true`. These are the integrity rules (ENC-2,
-  UNC-5, COL-2, FIG-1 and others).
+- Disabling a rule that is both **Strict and \[E\]**, or lowering its level,
+  also needs `allow_integrity_override: true`. These are the integrity rules
+  (ENC-2, UNC-5, COL-2, FIG-1 and others).
 - Unknown IDs, duplicate `add` IDs and invalid level/scope/check values are
   errors, so typos do not silently do nothing.
 
