@@ -38,11 +38,16 @@ ignore = [
     "RUF001",   # prose and labels use γ, ×, – on purpose
     "RUF002",
     "RUF003",
+    # jrviz: the token validator, sidecar linter and override resolver check one rule per branch
+    "PLR0912",
+    "PLR0915",
 ]
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S101", "ARG"]
 "*.ipynb" = ["B018", "E402"]
+# jrviz: its long lines are the R and mplstyle templates, which must match the generated files
+"skills/jrviz/scripts/build_themes.py" = ["E501"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
@@ -66,5 +71,7 @@ xfail_strict = true
 testpaths = ["skills/jrviz/tests"]  # jrviz: tests sit beside the skill they cover
 
 [tool.deptry]
+# jrviz: deptry's default `tests` exclude only matches at the root
+extend_exclude = ["skills/jrviz/tests"]
 # jrviz: sibling modules in skills/jrviz/scripts, imported via sys.path
 known_first_party = ["build_themes", "colormath", "lint_sidecar", "resolve"]

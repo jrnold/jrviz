@@ -27,19 +27,20 @@ def write(path, data):
 
 def test_plugin_rules_are_well_formed():
     ids = [x["id"] for x in PLUGIN_RULES]
-    assert len(ids) == 47 and len(set(ids)) == 47
+    assert len(ids) == 47
+    assert len(set(ids)) == 47
     for rule in PLUGIN_RULES:
         assert rule["scope"] in r.SCOPES
         assert rule["check"] in r.CHECKS
         assert r.base_level(rule["level"]) in r.LEVELS
-        assert set(rule["grade"]) <= set("ECOU") and rule["grade"]
+        assert set(rule["grade"]) <= set("ECOU")
+        assert rule["grade"]
 
 
 def test_no_overrides_gives_plugin_rules(project):
     rules = r.resolve_rules(project / "repo")
-    assert len(rules) == 47 and all(
-        x["enabled"] and x["source"] == "plugin" for x in rules.values()
-    )
+    assert len(rules) == 47
+    assert all(x["enabled"] and x["source"] == "plugin" for x in rules.values())
 
 
 def test_project_overrides_user(project):
@@ -69,11 +70,12 @@ def test_add_house_rule(project):
     }
     write(project / "repo" / ".jrviz" / "rules.yaml", {"add": [house]})
     rule = r.resolve_rules(project / "repo")["HOUSE-1"]
-    assert rule["source"].startswith("project") and rule["base_level"] == "Strict"
+    assert rule["source"].startswith("project")
+    assert rule["base_level"] == "Strict"
 
 
 @pytest.mark.parametrize(
-    "override, message",
+    ("override", "message"),
     [
         ({"disable": [{"id": "COL-3"}]}, "a reason is required"),  # Strict [C]
         ({"disable": [{"id": "ENC-1"}]}, "a reason is required"),  # Default [E]
@@ -154,7 +156,8 @@ def test_tokens_deep_merge(project):
     assert tokens["color"]["roles"]["control"] == "#666666"
     assert tokens["color"]["roles"]["accent"] == "#0072B2"  # untouched sibling kept
     assert tokens["uncertainty"]["interval_widths"] == [0.5, 0.95]
-    assert tokens["_sources"][0] == "plugin" and tokens["_sources"][1].startswith("project")
+    assert tokens["_sources"][0] == "plugin"
+    assert tokens["_sources"][1].startswith("project")
 
 
 def test_cli_invalid_override_exits_2(project, capsys):

@@ -7,7 +7,8 @@
 Layers, lowest to highest precedence:
   1. plugin   assets/rules.yaml, assets/tokens.yaml (this skill)
   2. user     $JRVIZ_USER_DIR/{rules,tokens}.yaml   (default ~/.config/jrviz)
-  3. project  <project>/.jrviz/{rules,tokens}.yaml  (found by walking up from --project, default cwd)
+  3. project  <project>/.jrviz/{rules,tokens}.yaml  (found by walking up from --project,
+                                                    default cwd)
 
 Usage:
   resolve.py rules [--project DIR] [--json] [--all]
@@ -25,6 +26,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from typing import Any
 
 import yaml
 
@@ -96,12 +98,14 @@ def apply_overrides(rules: dict[str, dict], overrides: dict, source: str) -> lis
         rule = rules[rid]
         if is_protected(rule) and not reason:
             errors.append(
-                f"{source}: disable {rid}: a reason is required ({rule['level']}, grade {rule.get('grade')})"
+                f"{source}: disable {rid}: a reason is required "
+                f"({rule['level']}, grade {rule.get('grade')})"
             )
             continue
         if is_integrity(rule) and not allow_integrity:
             errors.append(
-                f"{source}: disable {rid}: Strict [E] rule; set allow_integrity_override: true to disable it"
+                f"{source}: disable {rid}: Strict [E] rule; "
+                "set allow_integrity_override: true to disable it"
             )
             continue
         rule["enabled"] = False
@@ -121,7 +125,8 @@ def apply_overrides(rules: dict[str, dict], overrides: dict, source: str) -> lis
             continue
         if is_protected(rule) and not reason:
             errors.append(
-                f"{source}: modify {rid}: a reason is required ({rule['level']}, grade {rule.get('grade')})"
+                f"{source}: modify {rid}: a reason is required "
+                f"({rule['level']}, grade {rule.get('grade')})"
             )
             continue
         if "level" in changes and changes["level"] not in LEVELS:
@@ -134,7 +139,8 @@ def apply_overrides(rules: dict[str, dict], overrides: dict, source: str) -> lis
             and not allow_integrity
         ):
             errors.append(
-                f"{source}: modify {rid}: weakening a Strict [E] rule needs allow_integrity_override: true"
+                f"{source}: modify {rid}: weakening a Strict [E] rule "
+                "needs allow_integrity_override: true"
             )
             continue
         rule.update(changes)
@@ -178,7 +184,7 @@ def apply_overrides(rules: dict[str, dict], overrides: dict, source: str) -> lis
 
 def resolve_rules(project: Path | None = None) -> dict[str, dict]:
     plugin = load_yaml(SKILL_DIR / "assets" / "rules.yaml")
-    rules = {}
+    rules: dict[str, dict[str, Any]] = {}
     for r in plugin["rules"]:
         rules[r["id"]] = {**r, "source": "plugin", "enabled": True, "overrides": []}
 
@@ -220,11 +226,15 @@ def format_rule(r: dict) -> str:
     flag = "" if r["enabled"] else "  [DISABLED]"
     src = "" if r["source"] == "plugin" else f"  [{r['source']}]"
     mods = "".join(
-        f"\n    overridden by {o['source']}: {o['action']} {o.get('changes', '')} reason: {o.get('reason')}"
+        f"\n    overridden by {o['source']}: {o['action']} {o.get('changes', '')} "
+        f"reason: {o.get('reason')}"
         for o in r["overrides"]
     )
     grade = "/".join(r.get("grade", [])) or "-"
-    return f"{r['id']:7} {r['level']} | {r['scope']} | {r['check']} | [{grade}]{flag}{src}\n    {r['rule']}{mods}"
+    return (
+        f"{r['id']:7} {r['level']} | {r['scope']} | {r['check']} | [{grade}]{flag}{src}\n"
+        f"    {r['rule']}{mods}"
+    )
 
 
 def main(argv: list[str] | None = None) -> int:

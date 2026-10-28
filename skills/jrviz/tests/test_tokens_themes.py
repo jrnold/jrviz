@@ -22,7 +22,7 @@ CATS = COL["categorical"]
 
 def delta_e(a: str, b: str) -> float:
     """OKLab distance x 100 (the scale of the dataviz validator's thresholds)."""
-    return 100 * sum((x - y) ** 2 for x, y in zip(oklab(a), oklab(b))) ** 0.5
+    return 100 * float(sum((x - y) ** 2 for x, y in zip(oklab(a), oklab(b), strict=True)) ** 0.5)
 
 
 def test_colormath_matches_report():
@@ -99,9 +99,13 @@ def test_advisory_lightness_band_and_chroma(mode):
     for c in CATS:
         h = c[key]
         if not lo <= ok_lightness(h) <= hi:
-            warnings.warn(f"{c['name']} {h}: OKLab L {ok_lightness(h):.3f} outside {lo}-{hi}")
+            warnings.warn(
+                f"{c['name']} {h}: OKLab L {ok_lightness(h):.3f} outside {lo}-{hi}", stacklevel=2
+            )
         if ok_chroma(h) < 0.10:
-            warnings.warn(f"{c['name']} {h}: OKLab chroma {ok_chroma(h):.3f} below 0.10")
+            warnings.warn(
+                f"{c['name']} {h}: OKLab chroma {ok_chroma(h):.3f} below 0.10", stacklevel=2
+            )
 
 
 def test_good_bad_is_not_red_green():
@@ -121,8 +125,8 @@ def test_generated_files_reflect_tokens():
     files = bt.build({**TOKENS, "_sources": ["plugin"]})
     light = files["jrviz-light.mplstyle"]
     assert (
-        "axes.prop_cycle: cycler('color', ['0072B2', 'D55E00', '009E73', 'CC79A7', '56B4E9', 'E69F00'])"
-        in light
+        "axes.prop_cycle: cycler('color', "
+        "['0072B2', 'D55E00', '009E73', 'CC79A7', '56B4E9', 'E69F00'])" in light
     )
     assert (
         "#" not in light.split("\n", 2)[2]
@@ -155,7 +159,7 @@ def test_mplstyles_load_in_matplotlib():
 
 
 @pytest.mark.parametrize(
-    "override, message",
+    ("override", "message"),
     [
         ({"font": {"family": 'x"); system("touch /tmp/pwned"); ("'}}, "font.family"),
         ({"font": {"fallback": ["Arial\nsavefig.directory: /tmp"]}}, "font.fallback"),
@@ -191,7 +195,7 @@ def test_r_str_escapes():
 
 
 @pytest.mark.parametrize(
-    "override, message",
+    ("override", "message"),
     [
         (
             {

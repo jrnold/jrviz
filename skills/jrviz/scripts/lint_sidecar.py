@@ -27,7 +27,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from resolve import OverrideError, resolve_rules, resolve_tokens  # noqa: E402
+from resolve import OverrideError, resolve_rules, resolve_tokens  # ty: ignore[unresolved-import]  # PEP 723 scripts get no extra-paths
 
 SEVERITY = {"Strict": "fail", "Default": "warn", "Advisory": "note"}
 INTERVAL_TYPES = {"CI", "credible", "PI", "SE", "coverage_set", "bootstrap"}
@@ -37,22 +37,26 @@ DIRECTIONAL = re.compile(
     r"\b(increas\w*|decreas\w*|rais\w*|lower\w*|higher|lift\w*|boost\w*|improv\w*|hurt\w*|"
     r"reduc\w*|grew|grow\w*|fell|fall\w*|drop\w*|beat\w*|better|worse|outperform\w*|gain\w*|"
     r"declin\w*|rose|rise\w*|up|down)\b",
-    re.I,
+    re.IGNORECASE,
 )
 HEDGED = re.compile(
     r"\b(no (clear|detectable|evidence|significant)|unclear|inconclusive|probability|"
     r"chance|likely|may|might|could|consistent with)\b",
-    re.I,
+    re.IGNORECASE,
 )
 CAUSAL = re.compile(
-    r"\b(causes?|caused|causing|drive|drives|driven|driving|drove|leads? to|led to|results? in|resulted in|"
+    r"\b(causes?|caused|causing|drive|drives|driven|driving|drove|"
+    r"leads? to|led to|results? in|resulted in|"
     r"because of|due to|effect of|impact of|boost(s|ed|ing)?)\b",
-    re.I,
+    re.IGNORECASE,
 )
 INDIVIDUAL = re.compile(
-    r"\b(each|every|any) (user|customer|person|patient|student|member)s?\b|\byou will\b", re.I
+    r"\b(each|every|any) (user|customer|person|patient|student|member)s?\b|\byou will\b",
+    re.IGNORECASE,
 )
-EXPLORATORY = re.compile(r"\b(exploratory|post[- ]hoc|not pre-?registered|subgroup)\b", re.I)
+EXPLORATORY = re.compile(
+    r"\b(exploratory|post[- ]hoc|not pre-?registered|subgroup)\b", re.IGNORECASE
+)
 
 
 def finding(rule_id: str, message: str) -> dict:
@@ -73,9 +77,8 @@ def check(sc: dict, tokens: dict) -> list[dict]:
     # TXT-1: n total, and per group when more than one group is compared
     if "total" not in n:
         out.append(finding("TXT-1", "n.total is missing; the subtitle must state n"))
-    if len(estimates) > 1 or sc.get("groups"):
-        if not n.get("per_group"):
-            out.append(finding("TXT-1", "n.per_group is missing for a figure comparing groups"))
+    if (len(estimates) > 1 or sc.get("groups")) and not n.get("per_group"):
+        out.append(finding("TXT-1", "n.per_group is missing for a figure comparing groups"))
 
     # UNC-1: every shown estimate has uncertainty, unless exempt with a reason
     shows_estimates = bool(estimates) or bool(marks & {"point", "bar"} and sc.get("estimand"))
@@ -147,7 +150,8 @@ def check(sc: dict, tokens: dict) -> list[dict]:
                 out.append(
                     finding(
                         "TXT-2",
-                        f"directional headline but the interval includes {null} ({', '.join(crosses)})",
+                        f"directional headline but the interval includes {null} "
+                        f"({', '.join(crosses)})",
                     )
                 )
             elif not cited:

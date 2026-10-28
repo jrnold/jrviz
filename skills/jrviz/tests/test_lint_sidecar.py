@@ -33,7 +33,10 @@ CLEAN = {
         {"label": "C vs control", "value": -0.3, "lower": -1.1, "upper": 0.5},
     ],
     "headline": "Variant B raises conversion by 1.8pp",
-    "alt": "Dot plot of conversion lift by variant with 66% and 95% CIs. B: +1.8pp (0.6 to 3.0); C's interval includes zero.",
+    "alt": (
+        "Dot plot of conversion lift by variant with 66% and 95% CIs. "
+        "B: +1.8pp (0.6 to 3.0); C's interval includes zero."
+    ),
     "source": "Experiment exp-142",
 }
 
@@ -65,7 +68,7 @@ def test_clean_twin_has_no_findings(env):
 
 
 @pytest.mark.parametrize(
-    "changes, expected",
+    ("changes", "expected"),
     [
         ({"estimand": None}, {("WF-2", "fail")}),
         ({"n": {"per_group": {"a": 1}}}, {("TXT-1", "fail")}),

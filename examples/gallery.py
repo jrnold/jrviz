@@ -47,8 +47,8 @@ SERIES = {
 HEADLINE = "Variant B raises conversion by 1.8pp"
 SUBTITLE = "Difference in 28-day conversion vs control (pp), new web users, Sep 2026, n = 15,000"
 CAPTION = (
-    "Points: estimates. Thick and thin bars: 66% and 95% confidence intervals for the mean difference "
-    "(Welch t). Source: experiment exp-142"
+    "Points: estimates. Thick and thin bars: 66% and 95% confidence intervals for the "
+    "mean difference (Welch t). Source: experiment exp-142"
 )
 SERIES_TITLE = "Variant B pulled ahead from week 3"
 SERIES_SUB = "Weekly conversion rate (%), new web users, Jul to Sep 2026"
@@ -94,7 +94,7 @@ def spread(values: list[float], min_gap: float) -> list[float]:
 def title_block(fig, headline: str, subtitle: str, caption: str | None = None) -> None:
     """Headline and subtitle flush left with the figure, caption at the bottom left."""
     base = plt.rcParams["font.size"]
-    w, h = fig.get_size_inches()
+    _w, h = fig.get_size_inches()
     line = lambda pt: pt / 72 / h  # noqa: E731  points to figure fraction
     top = 1 - line(base * 1.4 * 1.3 + base * 1.1 * 1.5 + base * 0.6)
     bottom = line(base * 0.85 * 1.8) if caption else 0
@@ -166,7 +166,7 @@ def mpl_series(mode: str, path: Path) -> None:
         * 1.3
         / (fig.get_size_inches()[1] * 72 * 0.7)
     )
-    for name, y_label in zip(SERIES, spread(ends, min_gap)):
+    for name, y_label in zip(SERIES, spread(ends, min_gap), strict=True):
         ax.annotate(
             name,
             (WEEKS[-1], y_label),
@@ -215,7 +215,7 @@ def vl_effects(mode: str) -> dict:
         "grid": True,
         "tickMinStep": 1,
         "format": "d",
-        "labelExpr": f"datum.value > 0 ? '+' + datum.label : datum.label",
+        "labelExpr": "datum.value > 0 ? '+' + datum.label : datum.label",
     }
     return {
         "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
@@ -266,13 +266,15 @@ def vl_series(mode: str) -> dict:
     rows = [
         {"week": int(w), "series": k, "rate": float(v)}
         for k, ys in SERIES.items()
-        for w, v in zip(WEEKS, ys)
+        for w, v in zip(WEEKS, ys, strict=True)
     ]
     height, ylim = 260, (3.4, 6.2)
     min_gap = (ylim[1] - ylim[0]) * 14 * 1.3 / height
     label_rows = [
         {"series": k, "week": 12, "y": y, "color": labels[k]}
-        for k, y in zip(SERIES, spread([float(v[-1]) for v in SERIES.values()], min_gap))
+        for k, y in zip(
+            SERIES, spread([float(v[-1]) for v in SERIES.values()], min_gap), strict=True
+        )
     ]
     scale = {"domain": list(lines), "range": list(lines.values())}
     x = {
@@ -357,8 +359,8 @@ def main() -> None:
         ],
         "headline": HEADLINE,
         "alt": (
-            "Dot plot of conversion lift vs control with 66% and 95% CIs. B: +1.8pp (95% CI 0.6 to 3.0); "
-            "C and D intervals include zero."
+            "Dot plot of conversion lift vs control with 66% and 95% CIs. "
+            "B: +1.8pp (95% CI 0.6 to 3.0); C and D intervals include zero."
         ),
         "source": "experiment exp-142",
     }
