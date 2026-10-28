@@ -1,0 +1,28 @@
+# Lint baseline: typos. Add project words under [default.extend-words] with a comment.
+[files]
+extend-exclude = [
+  "*.bib",
+  "*.html",
+  "*.lock",
+  "_freeze/",
+  "_site/",
+  "data/",
+  "data-raw/",
+]
+
+[default]
+extend-ignore-re = [
+  # Hex strings and hashes
+  "\\b[0-9a-f]{7,40}\\b",
+  # A line ending in a `spellchecker:disable-line` comment
+  "(?Rm)^.*(#|//|--)\\s*spellchecker:disable-line$",
+]
+
+[default.extend-words]
+# Okabe-Ito's spelling of the colour; also a token name in tokens.yaml
+vermillion = "vermillion"
+# p_ser: the series plot in examples/gallery.R
+ser = "ser"
+# Regex word stems in lint_sidecar.py (increas\w*, decreas\w*)
+increas = "increas"
+decreas = "decreas"
