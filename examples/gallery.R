@@ -34,7 +34,10 @@ series <- rbind(
   )
 )
 
-signed <- function(x) ifelse(x == 0, "0", ifelse(x > 0, paste0("+", x), paste0("−", abs(x))))
+signed <- function(x) {
+  prefix <- c("−", "", "+")[sign(x) + 2]
+  ifelse(is.na(x), NA, paste0(prefix, abs(x)))
+}
 size <- jrviz_tokens$targets$web
 
 for (mode in c("light", "dark")) {
@@ -52,7 +55,10 @@ for (mode in c("light", "dark")) {
     scale_x_continuous(labels = signed) +
     labs(
       title = "Variant B raises conversion by 1.8pp",
-      subtitle = "Difference in 28-day conversion vs control (pp), new web users, Sep 2026, n = 15,000",
+      subtitle = paste(
+        "Difference in 28-day conversion vs control (pp), new web users,",
+        "Sep 2026, n = 15,000"
+      ),
       x = "Difference vs control (pp)",
       y = NULL,
       caption = paste(
