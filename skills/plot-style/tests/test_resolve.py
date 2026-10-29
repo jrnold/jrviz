@@ -13,11 +13,11 @@ PLUGIN_RULES = yaml.safe_load((r.SKILL_DIR / "assets" / "rules.yaml").read_text(
 
 @pytest.fixture
 def project(tmp_path, monkeypatch):
-    """A git project with an empty .jrviz/ and an isolated user config dir."""
-    monkeypatch.setenv("JRVIZ_USER_DIR", str(tmp_path / "user"))
+    """A git project with an empty .plot-style/ and an isolated user config dir."""
+    monkeypatch.setenv("PLOT_STYLE_USER_DIR", str(tmp_path / "user"))
     (tmp_path / "user").mkdir()
     (tmp_path / "repo" / ".git").mkdir(parents=True)
-    (tmp_path / "repo" / ".jrviz").mkdir()
+    (tmp_path / "repo" / ".plot-style").mkdir()
     return tmp_path
 
 
@@ -46,7 +46,8 @@ def test_no_overrides_gives_plugin_rules(project):
 def test_project_overrides_user(project):
     write(project / "user" / "rules.yaml", {"modify": [{"id": "ENC-7", "level": "Advisory"}]})
     write(
-        project / "repo" / ".jrviz" / "rules.yaml", {"modify": [{"id": "ENC-7", "level": "Strict"}]}
+        project / "repo" / ".plot-style" / "rules.yaml",
+        {"modify": [{"id": "ENC-7", "level": "Strict"}]},
     )
     rule = r.resolve_rules(project / "repo")["ENC-7"]
     assert rule["level"] == "Strict"
@@ -54,7 +55,7 @@ def test_project_overrides_user(project):
 
 
 def test_project_found_from_subdirectory(project):
-    write(project / "repo" / ".jrviz" / "rules.yaml", {"disable": [{"id": "ENC-7"}]})
+    write(project / "repo" / ".plot-style" / "rules.yaml", {"disable": [{"id": "ENC-7"}]})
     sub = project / "repo" / "figures" / "exp142"
     sub.mkdir(parents=True)
     assert r.resolve_rules(sub)["ENC-7"]["enabled"] is False
@@ -68,7 +69,7 @@ def test_add_house_rule(project):
         "scope": "Both",
         "check": "auto",
     }
-    write(project / "repo" / ".jrviz" / "rules.yaml", {"add": [house]})
+    write(project / "repo" / ".plot-style" / "rules.yaml", {"add": [house]})
     rule = r.resolve_rules(project / "repo")["HOUSE-1"]
     assert rule["source"].startswith("project")
     assert rule["base_level"] == "Strict"
@@ -115,14 +116,14 @@ def test_add_house_rule(project):
     ],
 )
 def test_invalid_overrides(project, override, message):
-    write(project / "repo" / ".jrviz" / "rules.yaml", override)
+    write(project / "repo" / ".plot-style" / "rules.yaml", override)
     with pytest.raises(r.OverrideError, match=message):
         r.resolve_rules(project / "repo")
 
 
 def test_integrity_override_allowed_with_flag(project):
     write(
-        project / "repo" / ".jrviz" / "rules.yaml",
+        project / "repo" / ".plot-style" / "rules.yaml",
         {
             "allow_integrity_override": True,
             "disable": [{"id": "UNC-5", "reason": "journal template"}],
@@ -133,7 +134,7 @@ def test_integrity_override_allowed_with_flag(project):
 
 def test_extends_none(project):
     write(
-        project / "repo" / ".jrviz" / "rules.yaml",
+        project / "repo" / ".plot-style" / "rules.yaml",
         {
             "extends": "none",
             "add": [
@@ -146,7 +147,7 @@ def test_extends_none(project):
 
 def test_tokens_deep_merge(project):
     write(
-        project / "repo" / ".jrviz" / "tokens.yaml",
+        project / "repo" / ".plot-style" / "tokens.yaml",
         {
             "color": {"roles": {"control": "#666666"}},
             "uncertainty": {"interval_widths": [0.5, 0.95]},
@@ -161,6 +162,6 @@ def test_tokens_deep_merge(project):
 
 
 def test_cli_invalid_override_exits_2(project, capsys):
-    write(project / "repo" / ".jrviz" / "rules.yaml", {"disable": [{"id": "NOPE-1"}]})
+    write(project / "repo" / ".plot-style" / "rules.yaml", {"disable": [{"id": "NOPE-1"}]})
     assert r.main(["rules", "--project", str(project / "repo")]) == 2
     assert "unknown rule" in capsys.readouterr().err

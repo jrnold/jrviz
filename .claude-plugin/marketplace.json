@@ -1,10 +1,10 @@
 {
-  "name": "jrviz",
+  "name": "plot-style",
   "owner": { "name": "Jeff Arnold" },
-  "metadata": { "description": "Marketplace for the jrviz figure style guide plugin" },
+  "metadata": { "description": "Marketplace for the plot-style figure style guide plugin" },
   "plugins": [
     {
-      "name": "jrviz",
+      "name": "plot-style",
       "source": "./",
       "description": "Evidence-graded figure style guide: rules and tokens with project overrides, and a figure-critic agent"
     }

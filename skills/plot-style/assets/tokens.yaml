@@ -1,8 +1,8 @@
-# jrviz design tokens: the house style. Single source for themes, helpers and lint.
+# plot-style design tokens: the house style. Single source for themes, helpers and lint.
 # Values follow the recommended options in Part B of the style guide research report
 # (Decisions 2, 3, 6, 8, 9, 10, 11); contrast ratios are WCAG 2.x against the paper.
 # Themes in assets/themes/ are generated from this file by scripts/build_themes.py.
-# A project overrides any key with .jrviz/tokens.yaml (deep merge; lists replace).
+# A project overrides any key with .plot-style/tokens.yaml (deep merge; lists replace).
 version: 1
 status: house-v1
 

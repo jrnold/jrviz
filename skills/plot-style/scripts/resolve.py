@@ -2,12 +2,12 @@
 # requires-python = ">=3.11"
 # dependencies = ["pyyaml>=6"]
 # ///
-"""Resolve the jrviz rule set and tokens across plugin, user and project layers.
+"""Resolve the plot-style rule set and tokens across plugin, user and project layers.
 
 Layers, lowest to highest precedence:
   1. plugin   assets/rules.yaml, assets/tokens.yaml (this skill)
-  2. user     $JRVIZ_USER_DIR/{rules,tokens}.yaml   (default ~/.config/jrviz)
-  3. project  <project>/.jrviz/{rules,tokens}.yaml  (found by walking up from --project,
+  2. user     $PLOT_STYLE_USER_DIR/{rules,tokens}.yaml   (default ~/.config/plot-style)
+  3. project  <project>/.plot-style/{rules,tokens}.yaml  (found by walking up from --project,
                                                     default cwd)
 
 Usage:
@@ -49,17 +49,17 @@ def load_yaml(path: Path) -> dict:
 
 
 def find_project_dir(start: Path) -> Path | None:
-    """Nearest ancestor of `start` with a .jrviz/ directory, stopping at a git root."""
+    """Nearest ancestor of `start` with a .plot-style/ directory, stopping at a git root."""
     for d in [start, *start.parents]:
-        if (d / ".jrviz").is_dir():
-            return d / ".jrviz"
+        if (d / ".plot-style").is_dir():
+            return d / ".plot-style"
         if (d / ".git").exists():
             return None
     return None
 
 
 def layer_paths(project: Path | None, name: str) -> list[tuple[str, Path]]:
-    user_dir = Path(os.environ.get("JRVIZ_USER_DIR", Path.home() / ".config" / "jrviz"))
+    user_dir = Path(os.environ.get("PLOT_STYLE_USER_DIR", Path.home() / ".config" / "plot-style"))
     project_dir = find_project_dir((project or Path.cwd()).resolve())
     layers = [("user", user_dir / name)]
     if project_dir is not None:
@@ -258,7 +258,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         rules = resolve_rules(args.project)
     except OverrideError as e:
-        print(f"invalid jrviz override:\n{e}", file=sys.stderr)
+        print(f"invalid plot-style override:\n{e}", file=sys.stderr)
         return 2
 
     if args.cmd == "show":

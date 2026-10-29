@@ -1,8 +1,8 @@
-# Render the jrviz canonical figures with ggplot2 (>= 4.0), light and dark.
+# Render the plot-style canonical figures with ggplot2 (>= 4.0), light and dark.
 # Usage: Rscript examples/gallery.R [OUT_DIR]   (default examples/out; run from the repo root)
 
 library(ggplot2)
-source("skills/jrviz/assets/themes/theme_jrviz.R")
+source("skills/plot-style/assets/themes/theme_plot_style.R")
 
 args <- commandArgs(trailingOnly = TRUE)
 out <- if (length(args)) args[[1]] else "examples/out"
@@ -38,16 +38,16 @@ signed <- function(x) {
   prefix <- c("−", "", "+")[sign(x) + 2]
   ifelse(is.na(x), NA, paste0(prefix, abs(x)))
 }
-size <- jrviz_tokens$targets$web
+size <- plot_style_tokens$targets$web
 
 for (mode in c("light", "dark")) {
-  pal <- jrviz_colors(mode)
-  txt <- jrviz_text_colors(mode)
-  control <- jrviz_tokens$control
-  control_text <- jrviz_tokens$control_text[[mode]]
+  pal <- plot_style_colors(mode)
+  txt <- plot_style_text_colors(mode)
+  control <- plot_style_tokens$control
+  control_text <- plot_style_tokens$control_text[[mode]]
 
   p_eff <- ggplot(effects, aes(y = arm, colour = focus)) +
-    jrviz_null_line(0, axis = "x", mode = mode) +
+    plot_style_null_line(0, axis = "x", mode = mode) +
     geom_linerange(aes(xmin = est - z95 * se, xmax = est + z95 * se), linewidth = 1 / .pt) +
     geom_linerange(aes(xmin = est - z66 * se, xmax = est + z66 * se), linewidth = 3.5 / .pt) +
     geom_point(aes(x = est), size = 2.6) +
@@ -66,8 +66,8 @@ for (mode in c("light", "dark")) {
         "mean difference (Welch t).\nSource: experiment exp-142"
       )
     ) +
-    theme_jrviz(mode, base_size = size$base_size, grid = "x")
-  jrviz_save(
+    theme_plot_style(mode, base_size = size$base_size, grid = "x")
+  plot_style_save(
     p_eff,
     file.path(out, sprintf("gg-effects-%s.png", mode)),
     target = "web",
@@ -98,7 +98,7 @@ for (mode in c("light", "dark")) {
       x = "Week",
       y = NULL
     ) +
-    theme_jrviz(mode, base_size = size$base_size)
-  jrviz_save(p_ser, file.path(out, sprintf("gg-series-%s.png", mode)), target = "web")
+    theme_plot_style(mode, base_size = size$base_size)
+  plot_style_save(p_ser, file.path(out, sprintf("gg-series-%s.png", mode)), target = "web")
 }
 cat("wrote ggplot2 figures to", out, "\n")

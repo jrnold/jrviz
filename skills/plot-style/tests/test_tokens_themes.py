@@ -113,7 +113,7 @@ def test_good_bad_is_not_red_green():
 
 
 def test_committed_themes_are_up_to_date(tmp_path, monkeypatch):
-    monkeypatch.setenv("JRVIZ_USER_DIR", str(tmp_path / "none"))
+    monkeypatch.setenv("PLOT_STYLE_USER_DIR", str(tmp_path / "none"))
     (tmp_path / ".git").mkdir()
     assert (
         bt.main(["--project", str(tmp_path), "--out", str(SKILL / "assets" / "themes"), "--check"])
@@ -123,7 +123,7 @@ def test_committed_themes_are_up_to_date(tmp_path, monkeypatch):
 
 def test_generated_files_reflect_tokens():
     files = bt.build({**TOKENS, "_sources": ["plugin"]})
-    light = files["jrviz-light.mplstyle"]
+    light = files["plot-style-light.mplstyle"]
     assert (
         "axes.prop_cycle: cycler('color', "
         "['0072B2', 'D55E00', '009E73', 'CC79A7', '56B4E9', 'E69F00'])" in light
@@ -136,19 +136,19 @@ def test_generated_files_reflect_tokens():
     assert vl["range"]["category"][3] == "#C2709E"
     pal = json.loads(files["palette.json"])
     assert pal["dark"]["text"][0] == "#2484C6"
-    assert 'control_text = list(light = "#767676", dark = "#7F7F7F")' in files["theme_jrviz.R"]
+    assert 'control_text = list(light = "#767676", dark = "#7F7F7F")' in files["theme_plot_style.R"]
 
 
 def test_project_token_override_changes_themes(tmp_path, monkeypatch):
-    monkeypatch.setenv("JRVIZ_USER_DIR", str(tmp_path / "none"))
+    monkeypatch.setenv("PLOT_STYLE_USER_DIR", str(tmp_path / "none"))
     (tmp_path / ".git").mkdir()
-    (tmp_path / ".jrviz").mkdir()
-    (tmp_path / ".jrviz" / "tokens.yaml").write_text(
+    (tmp_path / ".plot-style").mkdir()
+    (tmp_path / ".plot-style" / "tokens.yaml").write_text(
         yaml.safe_dump({"color": {"light": {"paper": "#FAFAFA"}}})
     )
-    out = tmp_path / ".jrviz" / "themes"
+    out = tmp_path / ".plot-style" / "themes"
     assert bt.main(["--project", str(tmp_path), "--out", str(out)]) == 0
-    assert "axes.facecolor: FAFAFA" in (out / "jrviz-light.mplstyle").read_text()
+    assert "axes.facecolor: FAFAFA" in (out / "plot-style-light.mplstyle").read_text()
     assert bt.main(["--project", str(tmp_path), "--out", str(out), "--check"]) == 0
 
 
@@ -178,10 +178,10 @@ def test_mplstyles_load_in_matplotlib():
     ],
 )
 def test_untrusted_project_tokens_are_rejected(tmp_path, monkeypatch, capsys, override, message):
-    monkeypatch.setenv("JRVIZ_USER_DIR", str(tmp_path / "none"))
+    monkeypatch.setenv("PLOT_STYLE_USER_DIR", str(tmp_path / "none"))
     (tmp_path / ".git").mkdir()
-    (tmp_path / ".jrviz").mkdir()
-    (tmp_path / ".jrviz" / "tokens.yaml").write_text(yaml.safe_dump(override))
+    (tmp_path / ".plot-style").mkdir()
+    (tmp_path / ".plot-style" / "tokens.yaml").write_text(yaml.safe_dump(override))
     out = tmp_path / "themes"
     assert bt.main(["--project", str(tmp_path), "--out", str(out)]) == 2
     assert message in capsys.readouterr().err

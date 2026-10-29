@@ -1,4 +1,4 @@
-# jrviz
+# plot-style
 
 An evidence-graded data visualization style guide, packaged as a Claude Code
 plugin. The repo is its own plugin marketplace.
@@ -13,7 +13,7 @@ type.
 
 ```text
 /plugin marketplace add jrnold/jrviz
-/plugin install jrviz@jrviz
+/plugin install plot-style@plot-style
 ```
 
 For development, load it from a checkout without installing:
@@ -24,20 +24,20 @@ claude --plugin-dir ~/jrviz
 
 ## What's in it
 
-  | Path                                              | What                                                                                                                      |
-  | ---                                               | ---                                                                                                                       |
-  | `skills/jrviz/SKILL.md`                           | The skill: procedure, push-back triggers, Strict rules                                                                    |
-  | `skills/jrviz/assets/rules.yaml`                  | The 46 rules                                                                                                              |
-  | `skills/jrviz/assets/tokens.yaml`                 | Design tokens: the house style (`references/house-style.md`)                                                              |
-  | `skills/jrviz/assets/themes/`                     | Generated themes: matplotlib styles and size overlays, `theme_jrviz.R` (ggplot2 ≥ 4.0), Vega-Lite configs, `palette.json` |
-  | `skills/jrviz/scripts/build_themes.py`            | Regenerates the themes from tokens, including a project's `.jrviz/tokens.yaml`                                            |
-  | `examples/`                                       | The same two figures in matplotlib, ggplot2 and Vega-Lite, light and dark                                                 |
-  | `skills/jrviz/scripts/resolve.py`                 | Merges rules and tokens: plugin < `~/.config/jrviz/` < project `.jrviz/`                                                  |
-  | `skills/jrviz/references/`                        | Override format, chart-type defaults, house style                                                                         |
-  | `agents/figure-critic.md`, `commands/critique.md` | Fresh-context figure review, `/jrviz:critique`                                                                            |
+  | Path                                                   | What                                                                                                                                     |
+  | ---                                                    | ---                                                                                                                                      |
+  | `skills/plot-style/SKILL.md`                           | The skill: procedure, push-back triggers, Strict rules                                                                                   |
+  | `skills/plot-style/assets/rules.yaml`                  | The 46 rules                                                                                                                             |
+  | `skills/plot-style/assets/tokens.yaml`                 | Design tokens: the house style (`references/house-style.md`)                                                                             |
+  | `skills/plot-style/assets/themes/`                     | Generated themes: matplotlib styles and size overlays, `theme_plot_style.R` (ggplot2 ≥ 4.0), Vega-Lite configs, `palette.json`           |
+  | `skills/plot-style/scripts/build_themes.py`            | Regenerates the themes from tokens, including a project's `.plot-style/tokens.yaml`                                                      |
+  | `examples/`                                            | The same two figures in matplotlib, ggplot2 and Vega-Lite, light and dark                                                                |
+  | `skills/plot-style/scripts/resolve.py`                 | Merges rules and tokens: plugin < `~/.config/plot-style/` < project `.plot-style/`                                                       |
+  | `skills/plot-style/references/`                        | Override format, chart-type defaults, house style                                                                                        |
+  | `agents/figure-critic.md`, `commands/critique.md`      | Fresh-context figure review, `/plot-style:critique`                                                                                      |
 
-Projects customise rules and tokens with `.jrviz/rules.yaml` and
-`.jrviz/tokens.yaml`; see `skills/jrviz/references/overrides.md`.
+Projects customise rules and tokens with `.plot-style/rules.yaml` and
+`.plot-style/tokens.yaml`; see `skills/plot-style/references/overrides.md`.
 
 ## Examples
 
@@ -49,7 +49,7 @@ Rscript examples/gallery.R        # ggplot2 (run from the repo root)
 ## Tests
 
 ```bash
-cd skills/jrviz
+cd skills/plot-style
 uv run --with pyyaml --with pytest --with matplotlib pytest -q tests
 uv run scripts/build_themes.py --check   # committed themes match tokens.yaml
 ```

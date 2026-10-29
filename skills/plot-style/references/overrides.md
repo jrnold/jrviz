@@ -6,8 +6,9 @@ and projects change them with override files; nobody edits the plugin.
 ## Layers (lowest to highest precedence)
 
 1. Plugin: `assets/rules.yaml`, `assets/tokens.yaml`
-2. User: `~/.config/jrviz/rules.yaml`, `tokens.yaml` (or `$JRVIZ_USER_DIR`)
-3. Project: `.jrviz/rules.yaml`, `tokens.yaml` in the nearest ancestor
+2. User: `~/.config/plot-style/rules.yaml`, `tokens.yaml` (or
+   `$PLOT_STYLE_USER_DIR`)
+3. Project: `.plot-style/rules.yaml`, `tokens.yaml` in the nearest ancestor
    directory, stopping at the git root
 
 `scripts/resolve.py rules` prints the merged rule set, including who overrode
@@ -17,7 +18,7 @@ directly.
 ## Rule overrides
 
 ```yaml
-# .jrviz/rules.yaml
+# .plot-style/rules.yaml
 extends: plugin            # "none" starts from an empty rule set
 allow_integrity_override: false
 disable:
@@ -50,8 +51,8 @@ Overridden and disabled rules stay in the record. Reports list them as
 
 ## Token overrides
 
-`.jrviz/tokens.yaml` is deep-merged over the plugin tokens: nested keys merge,
-lists replace.
+`.plot-style/tokens.yaml` is deep-merged over the plugin tokens: nested keys
+merge, lists replace.
 
 ```yaml
 color:

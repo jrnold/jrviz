@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["matplotlib>=3.9", "numpy", "vl-convert-python>=1.6"]
 # ///
-"""Render the jrviz canonical figures with matplotlib and Vega-Lite, light and dark.
+"""Render the plot-style canonical figures with matplotlib and Vega-Lite, light and dark.
 
 Usage: uv run examples/gallery.py [OUT_DIR]   (default examples/out)
 
@@ -22,7 +22,7 @@ import numpy as np
 import vl_convert as vlc
 
 ROOT = Path(__file__).resolve().parent.parent
-THEMES = ROOT / "skills" / "jrviz" / "assets" / "themes"
+THEMES = ROOT / "skills" / "plot-style" / "assets" / "themes"
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "examples" / "out"
 PALETTE = json.loads((THEMES / "palette.json").read_text())
 Z66, Z95 = 0.954, 1.960  # normal quantiles for 66% and 95% two-sided
@@ -130,7 +130,7 @@ def title_block(fig, headline: str, subtitle: str, caption: str | None = None) -
 
 
 def mpl_effects(mode: str, path: Path) -> None:
-    plt.style.use([THEMES / f"jrviz-{mode}.mplstyle", THEMES / "jrviz-size-web.mplstyle"])
+    plt.style.use([THEMES / f"plot-style-{mode}.mplstyle", THEMES / "plot-style-size-web.mplstyle"])
     p = PALETTE[mode]
     fig, ax = plt.subplots(figsize=(760 / 96, 330 / 96))
     ax.grid(axis="x")  # horizontal plot: the value axis is x
@@ -151,7 +151,7 @@ def mpl_effects(mode: str, path: Path) -> None:
 
 
 def mpl_series(mode: str, path: Path) -> None:
-    plt.style.use([THEMES / f"jrviz-{mode}.mplstyle", THEMES / "jrviz-size-web.mplstyle"])
+    plt.style.use([THEMES / f"plot-style-{mode}.mplstyle", THEMES / "plot-style-size-web.mplstyle"])
     lines, labels = series_colors(mode)
     fig, ax = plt.subplots()
     for name, y in SERIES.items():

@@ -1,4 +1,4 @@
-"""Colour math for jrviz token checks (standard library only).
+"""Colour math for plot-style token checks (standard library only).
 
 WCAG 2.x relative luminance and contrast ratio; CIELAB L* (D65), used for the PAL-1
 lightness ceiling on light paper (L* <= 85); and OKLab lightness and chroma (Ottosson 2020),

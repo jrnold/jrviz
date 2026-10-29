@@ -1,6 +1,6 @@
 ---
 description: Critique a figure (image or directory) against the
-  jrviz style rules
+  plot-style rules
 argument-hint: <figure.png | dir>
 ---
 

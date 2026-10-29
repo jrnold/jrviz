@@ -1,5 +1,5 @@
 ---
-name: jrviz
+name: plot-style
 description: Use when making, revising or checking a chart, plot or figure for
   Jeff's work in any stack (ggplot2, matplotlib, plotnine, Altair/Vega-Lite,
   Plotly, Observable Plot), especially estimates, experiment results,
@@ -9,21 +9,21 @@ description: Use when making, revising or checking a chart, plot or figure for
 allowed-tools: Read, Write, Edit, Bash, Glob, AskUserQuestion
 ---
 
-# jrviz: Jeff's figure style guide
+# plot-style: Jeff's figure style guide
 
 Build figures that lead readers to the right size, sign and uncertainty of an
 effect, then make them consistent and accessible. When rules conflict, that
 order wins: correct inference > consistency > accessibility > looks.
 
-Scripts live in `${CLAUDE_PLUGIN_ROOT}/skills/jrviz/scripts/` and run with
+Scripts live in `${CLAUDE_PLUGIN_ROOT}/skills/plot-style/scripts/` and run with
 `uv run` (dependencies are declared inline).
 
 ## Procedure
 
 1. **Resolve rules and tokens.** Run from the project directory:
    ```bash
-   uv run "${CLAUDE_PLUGIN_ROOT}/skills/jrviz/scripts/resolve.py" rules     # merged rule set, with project/user overrides and reasons
-   uv run "${CLAUDE_PLUGIN_ROOT}/skills/jrviz/scripts/resolve.py" tokens    # merged colours, fonts, sizes, targets
+   uv run "${CLAUDE_PLUGIN_ROOT}/skills/plot-style/scripts/resolve.py" rules     # merged rule set, with project/user overrides and reasons
+   uv run "${CLAUDE_PLUGIN_ROOT}/skills/plot-style/scripts/resolve.py" tokens    # merged colours, fonts, sizes, targets
    ```
    Use these outputs, not the asset files. If it exits 2, report the override
    error and stop.
@@ -44,26 +44,26 @@ Scripts live in `${CLAUDE_PLUGIN_ROOT}/skills/jrviz/scripts/` and run with
    hand-pick a hex value. Assign colour by role: control is `roles.control`,
    arms follow `categorical` order, highlight designs use `context` grey plus
    `accent`. Direct-label series when there are ≤5 of them, with **text**
-   colours (`palette.json` `text`, R `jrviz_text_colors()`), not the line
+   colours (`palette.json` `text`, R `plot_style_text_colors()`), not the line
    colours. Draw the null line under the data. Horizontal dot plots move the
    gridlines to x.
 
-   | Stack                 | Use                                                                                                                                                                                                                                                               |
-   | ---                   | ---                                                                                                                                                                                                                                                               |
-   | matplotlib / plotnine | `plt.style.use(["${CLAUDE_PLUGIN_ROOT}/skills/jrviz/assets/themes/jrviz-light.mplstyle", "${CLAUDE_PLUGIN_ROOT}/skills/jrviz/assets/themes/jrviz-size-web.mplstyle"])` (also `-dark`; sizes `doc_full`, `doc_half`, `square`, `slide`, `web`, `mobile`, `social`) |
-   | ggplot2 ≥ 4.0         | `source("${CLAUDE_PLUGIN_ROOT}/skills/jrviz/assets/themes/theme_jrviz.R")`, then `theme_jrviz(mode, base_size = jrviz_tokens$targets$web$base_size, grid = "y")`, `jrviz_null_line()`, `jrviz_save(p, file, target = "web")`                                      |
-   | Vega-Lite / Altair    | `"config"` from `${CLAUDE_PLUGIN_ROOT}/skills/jrviz/assets/themes/vegalite-light.json` (or `-dark`); Altair: `chart.configure(**config)`                                                                                                                          |
-   | Anything else         | Colours from `${CLAUDE_PLUGIN_ROOT}/skills/jrviz/assets/themes/palette.json`                                                                                                                                                                                      |
+   | Stack                 | Use                                                                                                                                                                                                                                                                                                  |
+   | ---                   | ---                                                                                                                                                                                                                                                                                                  |
+   | matplotlib / plotnine | `plt.style.use(["${CLAUDE_PLUGIN_ROOT}/skills/plot-style/assets/themes/plot-style-light.mplstyle", "${CLAUDE_PLUGIN_ROOT}/skills/plot-style/assets/themes/plot-style-size-web.mplstyle"])` (also `-dark`; sizes `doc_full`, `doc_half`, `square`, `slide`, `web`, `mobile`, `social`)                |
+   | ggplot2 ≥ 4.0         | `source("${CLAUDE_PLUGIN_ROOT}/skills/plot-style/assets/themes/theme_plot_style.R")`, then `theme_plot_style(mode, base_size = plot_style_tokens$targets$web$base_size, grid = "y")`, `plot_style_null_line()`, `plot_style_save(p, file, target = "web")`                                           |
+   | Vega-Lite / Altair    | `"config"` from `${CLAUDE_PLUGIN_ROOT}/skills/plot-style/assets/themes/vegalite-light.json` (or `-dark`); Altair: `chart.configure(**config)`                                                                                                                                                        |
+   | Anything else         | Colours from `${CLAUDE_PLUGIN_ROOT}/skills/plot-style/assets/themes/palette.json`                                                                                                                                                                                                                    |
 
-   If the project has `.jrviz/tokens.yaml`, generate its own themes first:
-   `uv run "${CLAUDE_PLUGIN_ROOT}/skills/jrviz/scripts/build_themes.py" --out .jrviz/themes`,
+   If the project has `.plot-style/tokens.yaml`, generate its own themes first:
+   `uv run "${CLAUDE_PLUGIN_ROOT}/skills/plot-style/scripts/build_themes.py" --out .plot-style/themes`,
    and use those. Worked examples in all three stacks:
    `${CLAUDE_PLUGIN_ROOT}/examples/`.
 
 6. **Render and look.** Read the rendered PNG at its final size. Check clipping,
    overlap, text below the size floor, label collisions, and that the headline
    matches what the marks show. For a second opinion use the `figure-critic`
-   agent (`/jrviz:critique`).
+   agent (`/plot-style:critique`).
 
 7. **Deliver:** image path, the contract line, overridden rules with reasons,
    alt text, and anything provisional or unchecked. Never say a figure was
@@ -107,10 +107,10 @@ output. `resolve.py show ID` prints one rule with its evidence.
 ## Overrides
 
 Users and projects change behaviour without editing this plugin:
-`.jrviz/rules.yaml` and `.jrviz/tokens.yaml` in the project, `~/.config/jrviz/`
-for the user. Format and guards: `references/overrides.md`. When a user asks to
-relax a rule for a project, write the override file rather than ignoring the
-rule.
+`.plot-style/rules.yaml` and `.plot-style/tokens.yaml` in the project,
+`~/.config/plot-style/` for the user. Format and guards:
+`references/overrides.md`. When a user asks to relax a rule for a project, write
+the override file rather than ignoring the rule.
 
 ## Files
 
