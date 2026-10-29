@@ -23,6 +23,3 @@ extend-ignore-re = [
 vermillion = "vermillion"
 # p_ser: the series plot in examples/gallery.R
 ser = "ser"
-# Regex word stems in lint_sidecar.py (increas\w*, decreas\w*)
-increas = "increas"
-decreas = "decreas"

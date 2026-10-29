@@ -9,7 +9,6 @@ Usage: uv run examples/gallery.py [OUT_DIR]   (default examples/out)
 Two figures:
   effects   experiment arms vs control: points with nested 66/95% CIs, null line, sorted
   series    weekly conversion by arm: direct-labelled lines, control in grey
-The effects figure gets a sidecar, which lint_sidecar.py should pass.
 """
 
 from __future__ import annotations
@@ -34,7 +33,6 @@ EFFECTS = sorted(
     [("Variant B", 1.8, 0.61), ("Variant D", 0.9, 0.58), ("Variant C", -0.3, 0.41)],
     key=lambda e: e[1],
 )
-N = {"control": 6000, "Variant B": 3000, "Variant C": 3000, "Variant D": 3000}
 
 rng = np.random.default_rng(142)
 WEEKS = np.arange(1, 13)
@@ -330,41 +328,6 @@ def main() -> None:
         mpl_series(mode, OUT / f"mpl-series-{mode}.png")
         (OUT / f"vl-effects-{mode}.png").write_bytes(vlc.vegalite_to_png(vl_effects(mode), scale=2))
         (OUT / f"vl-series-{mode}.png").write_bytes(vlc.vegalite_to_png(vl_series(mode), scale=2))
-    sidecar = {
-        "figure": "mpl-effects-light.png",
-        "scope": "static",
-        "marks": ["point", "interval"],
-        "estimand": "difference in 28-day conversion rate, variant minus control (pp)",
-        "design": "randomized",
-        "population": "new web users",
-        "period": "2026-09",
-        "unit": "user",
-        "n": {"total": sum(N.values()), "per_group": N},
-        "interval": {
-            "type": "CI",
-            "levels": [0.66, 0.95],
-            "method": "Welch t",
-            "quantity": "mean_difference",
-        },
-        "null_value": 0,
-        "estimates": [
-            {
-                "label": a,
-                "value": e,
-                "lower": round(e - Z95 * s, 2),
-                "upper": round(e + Z95 * s, 2),
-                "headline": a == "Variant B",
-            }
-            for a, e, s in EFFECTS
-        ],
-        "headline": HEADLINE,
-        "alt": (
-            "Dot plot of conversion lift vs control with 66% and 95% CIs. "
-            "B: +1.8pp (95% CI 0.6 to 3.0); C and D intervals include zero."
-        ),
-        "source": "experiment exp-142",
-    }
-    (OUT / "mpl-effects-light.json").write_text(json.dumps(sidecar, indent=2))
     print(f"wrote {len(list(OUT.glob('*.png')))} figures to {OUT}")
 
 

@@ -1,7 +1,7 @@
 [project]
 name = "jrviz"
 version = "0.2.3"
-description = "Jeff's evidence-graded figure style guide: tokens, generated themes, rules and sidecar lint"
+description = "Jeff's evidence-graded figure style guide: tokens, generated themes, rules and a figure critic"
 requires-python = ">=3.11"
 # The scripts also declare these inline (PEP 723) so `uv run` works without this file.
 dependencies = [
@@ -38,7 +38,7 @@ ignore = [
     "RUF001",   # prose and labels use γ, ×, – on purpose
     "RUF002",
     "RUF003",
-    # jrviz: the token validator, sidecar linter and override resolver check one rule per branch
+    # jrviz: the token validator and override resolver check one rule per branch
     "PLR0912",
     "PLR0915",
 ]
@@ -74,4 +74,4 @@ testpaths = ["skills/jrviz/tests"]  # jrviz: tests sit beside the skill they cov
 # jrviz: deptry's default `tests` exclude only matches at the root
 extend_exclude = ["skills/jrviz/tests"]
 # jrviz: sibling modules in skills/jrviz/scripts, imported via sys.path
-known_first_party = ["build_themes", "colormath", "lint_sidecar", "resolve"]
+known_first_party = ["build_themes", "colormath", "resolve"]

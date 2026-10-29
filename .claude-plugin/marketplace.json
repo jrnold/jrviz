@@ -6,7 +6,7 @@
     {
       "name": "jrviz",
       "source": "./",
-      "description": "Evidence-graded figure style guide: rules and tokens with project overrides, figure sidecar lint, and a figure-critic agent"
+      "description": "Evidence-graded figure style guide: rules and tokens with project overrides, and a figure-critic agent"
     }
   ]
 }

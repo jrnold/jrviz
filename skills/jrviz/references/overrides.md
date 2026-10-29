@@ -9,7 +9,6 @@ and projects change them with override files; nobody edits the plugin.
 2. User: `~/.config/jrviz/rules.yaml`, `tokens.yaml` (or `$JRVIZ_USER_DIR`)
 3. Project: `.jrviz/rules.yaml`, `tokens.yaml` in the nearest ancestor
    directory, stopping at the git root
-4. Figure: `overrides` in the sidecar (one figure only)
 
 `scripts/resolve.py rules` prints the merged rule set, including who overrode
 what and why. Always work from that output, not from `assets/rules.yaml`

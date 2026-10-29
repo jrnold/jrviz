@@ -35,11 +35,10 @@ outcome\]." Decision-maker summaries add a predictive panel (UNC-4).
 ## Titles (Decision 4)
 
 Two levels. The descriptive subtitle is always present (what, unit, population,
-n, period, interval type). A takeaway headline appears only when the sidecar
-passes the TXT-2 claim lint; otherwise promote the descriptive line to the
-title. Headlines: present tense, numbers with units, hedged when the interval
-crosses the null ("No detectable difference in retention (−0.3pp, 95% CI −1.1 to
-0.5)").
+n, period, interval type). A takeaway headline appears only when it passes the
+TXT-2 claim check; otherwise promote the descriptive line to the title.
+Headlines: present tense, numbers with units, hedged when the interval crosses
+the null ("No detectable difference in retention (−0.3pp, 95% CI −1.1 to 0.5)").
 
 Placement comes from the target's `title_mode` in tokens: `document` puts
 headline and subtitle in the caption, `image` puts a left-aligned title block

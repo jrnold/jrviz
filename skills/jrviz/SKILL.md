@@ -4,7 +4,7 @@ description: Use when making, revising or checking a chart, plot or figure for
   Jeff's work in any stack (ggplot2, matplotlib, plotnine, Altair/Vega-Lite,
   Plotly, Observable Plot), especially estimates, experiment results,
   uncertainty intervals and decision figures. Applies Jeff's evidence-graded
-  style guide (47 rules, design tokens), writes a figure sidecar and lints it.
+  style guide (46 rules, design tokens).
   Its tokens and rules take precedence over generic chart guidance.
 allowed-tools: Read, Write, Edit, Bash, Glob, AskUserQuestion
 ---
@@ -33,8 +33,8 @@ Scripts live in `${CLAUDE_PLUGIN_ROOT}/skills/jrviz/scripts/` and run with
    Ask at most two questions, only if the estimand or audience is unclear.
 
 3. **Push back first** if the request hits a trigger below. Offer the compliant
-   form, ask, and if the user insists, record the exception in the sidecar
-   `overrides` with their reason.
+   form, ask, and if the user insists, note the exception and their reason in
+   the delivery.
 
 4. **Choose the form and the uncertainty display** from
    `references/chart-defaults.md`. Default for estimates: horizontal points with
@@ -60,23 +60,14 @@ Scripts live in `${CLAUDE_PLUGIN_ROOT}/skills/jrviz/scripts/` and run with
    and use those. Worked examples in all three stacks:
    `${CLAUDE_PLUGIN_ROOT}/examples/`.
 
-6. **Write the sidecar** next to the image (`references/sidecar.md`), from the
-   same variables the plot uses.
-
-7. **Lint:**
-   `uv run "${CLAUDE_PLUGIN_ROOT}/skills/jrviz/scripts/lint_sidecar.py" path/to/figure.json`.
-   Fix every `FAIL`; fix `WARN`s or say why not. Re-run until no failures
-   remain.
-
-8. **Render and look.** Read the rendered PNG at its final size. Check clipping,
+6. **Render and look.** Read the rendered PNG at its final size. Check clipping,
    overlap, text below the size floor, label collisions, and that the headline
    matches what the marks show. For a second opinion use the `figure-critic`
    agent (`/jrviz:critique`).
 
-9. **Deliver:** image and sidecar paths, the contract line, lint result
-   (failures fixed, warnings left and why, overridden rules with reasons), alt
-   text, and anything provisional or unchecked. Never say a figure was rendered
-   or inspected if it was not.
+7. **Deliver:** image path, the contract line, overridden rules with reasons,
+   alt text, and anything provisional or unchecked. Never say a figure was
+   rendered or inspected if it was not.
 
 ## Push-back triggers
 
@@ -117,9 +108,9 @@ output. `resolve.py show ID` prints one rule with its evidence.
 
 Users and projects change behaviour without editing this plugin:
 `.jrviz/rules.yaml` and `.jrviz/tokens.yaml` in the project, `~/.config/jrviz/`
-for the user, and `overrides` in a figure's sidecar for one figure. Format and
-guards: `references/overrides.md`. When a user asks to relax a rule for a
-project, write the override file rather than ignoring the rule.
+for the user. Format and guards: `references/overrides.md`. When a user asks to
+relax a rule for a project, write the override file rather than ignoring the
+rule.
 
 ## Files
 
@@ -127,7 +118,6 @@ project, write the override file rather than ignoring the rule.
   | ---                                       | ---                                                                  |
   | `references/house-style.md`               | The look in one page: colours, type, layout, dark mode               |
   | `references/chart-defaults.md`            | Choosing the form, uncertainty display, title wording, number format |
-  | `references/sidecar.md`                   | Writing the sidecar                                                  |
   | `references/overrides.md`                 | Changing rules or tokens for a user or project                       |
   | `assets/themes/`                          | Generated themes; never edit (change tokens, then `build_themes.py`) |
   | `assets/rules.yaml`, `assets/tokens.yaml` | Never directly; use `resolve.py`                                     |

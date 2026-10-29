@@ -27,8 +27,8 @@ def write(path, data):
 
 def test_plugin_rules_are_well_formed():
     ids = [x["id"] for x in PLUGIN_RULES]
-    assert len(ids) == 47
-    assert len(set(ids)) == 47
+    assert len(ids) == 46
+    assert len(set(ids)) == 46
     for rule in PLUGIN_RULES:
         assert rule["scope"] in r.SCOPES
         assert rule["check"] in r.CHECKS
@@ -39,7 +39,7 @@ def test_plugin_rules_are_well_formed():
 
 def test_no_overrides_gives_plugin_rules(project):
     rules = r.resolve_rules(project / "repo")
-    assert len(rules) == 47
+    assert len(rules) == 46
     assert all(x["enabled"] and x["source"] == "plugin" for x in rules.values())
 
 

@@ -162,9 +162,9 @@ rules:
   check: semi
 - id: TXT-2
   group: TXT
-  rule: 'A takeaway headline is allowed only if it passes the claim lint: a directional claim needs an
+  rule: 'A takeaway headline is allowed only if it passes the claim check: a directional claim needs an
     interval that excludes the null or threshold (else "no clear difference" or a stated probability);
-    no causal verbs unless the sidecar says `design: randomized`; no individual-level wording for an average;
+    no causal verbs unless the design is randomized; no individual-level wording for an average;
     subgroup or post hoc claims say so'
   basis: Kong 2018/2019; Stokes 2024; Xiong [E]; Hullman 2020 [O]
   grade:
@@ -491,16 +491,6 @@ rules:
   level: Strict
   scope: Both
   check: judgment
-- id: WF-2
-  group: WF
-  rule: Every exported figure carries a sidecar JSON (estimand, interval type/level/method, n, unit of
-    replication, baseline, design, population, headline claim, decision threshold) that lints deterministically
-  basis: Skills survey gap (round 2) [O]
-  grade:
-  - O
-  level: Strict
-  scope: Both
-  check: auto
 - id: LLM-1
   group: LLM
   rule: Agent review runs deterministic lint first; an LLM reviewer checks only the judgment rules, one

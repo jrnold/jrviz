@@ -1,6 +1,6 @@
 {
   "name": "jrviz",
-  "description": "Jeff's evidence-graded figure style guide: a house style (tokens + generated matplotlib, ggplot2 and Vega-Lite themes, light and dark), 47 rules with user/project overrides, a figure sidecar and its statistical lint, and a figure-critic agent with a /critique command",
+  "description": "Jeff's evidence-graded figure style guide: a house style (tokens + generated matplotlib, ggplot2 and Vega-Lite themes, light and dark), 46 rules with user/project overrides, and a figure-critic agent with a /critique command",
   "version": "0.2.3",
   "author": {
     "name": "Jeff Arnold"

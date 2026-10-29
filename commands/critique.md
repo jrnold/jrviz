@@ -1,7 +1,7 @@
 ---
-description: Critique a figure (image, sidecar JSON or directory) against the
+description: Critique a figure (image or directory) against the
   jrviz style rules
-argument-hint: <figure.png | figure.json | dir>
+argument-hint: <figure.png | dir>
 ---
 
 Use the `figure-critic` agent to review: $ARGUMENTS
