@@ -27,8 +27,8 @@ def write(path, data):
 
 def test_plugin_rules_are_well_formed():
     ids = [x["id"] for x in PLUGIN_RULES]
-    assert len(ids) == 46
-    assert len(set(ids)) == 46
+    assert len(ids) == 49
+    assert len(set(ids)) == 49
     for rule in PLUGIN_RULES:
         assert rule["scope"] in r.SCOPES
         assert rule["check"] in r.CHECKS
@@ -39,7 +39,7 @@ def test_plugin_rules_are_well_formed():
 
 def test_no_overrides_gives_plugin_rules(project):
     rules = r.resolve_rules(project / "repo")
-    assert len(rules) == 46
+    assert len(rules) == 49
     assert all(x["enabled"] and x["source"] == "plugin" for x in rules.values())
 
 
@@ -165,3 +165,19 @@ def test_cli_invalid_override_exits_2(project, capsys):
     write(project / "repo" / ".plot-style" / "rules.yaml", {"disable": [{"id": "NOPE-1"}]})
     assert r.main(["rules", "--project", str(project / "repo")]) == 2
     assert "unknown rule" in capsys.readouterr().err
+
+
+BAYES_RULES = ["UNC-8", "UNC-9", "UNC-10"]
+
+
+def test_bayes_rules_are_opinion_graded():
+    by_id = {x["id"]: x for x in PLUGIN_RULES}
+    for rid in BAYES_RULES:
+        assert by_id[rid]["group"] == "UNC"
+        assert by_id[rid]["grade"] == ["O"]
+
+
+def test_bayes_rules_are_documented():
+    text = (r.SKILL_DIR / "references" / "bayes-estimation.md").read_text()
+    for needle in ("credible", "equal-tailed", "HDI", "tail ESS"):
+        assert needle in text

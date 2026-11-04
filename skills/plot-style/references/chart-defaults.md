@@ -28,6 +28,9 @@ task, then check the rule IDs in brackets.
   | HOPs, about 400 ms per frame              | Web and slides only, ordering and trend questions, with a static fallback (INT-6) |
   | Gradient interval                         | Talks, to counter p = .05 cliff thinking                                          |
 
+For posterior summaries (quantile levels, equal-tailed vs HDI), see
+`bayes-estimation.md`.
+
 Caption grammar: "Points: \[estimate\]. Thick and thin bars: 66% and 95%
 \[confidence / credible\] intervals for the \[mean difference / individual-unit
 outcome\]." Decision-maker summaries add a predictive panel (UNC-4).

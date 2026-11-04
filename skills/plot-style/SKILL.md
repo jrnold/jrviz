@@ -4,7 +4,7 @@ description: Use when making, revising or checking a chart, plot or figure for
   Jeff's work in any stack (ggplot2, matplotlib, plotnine, Altair/Vega-Lite,
   Plotly, Observable Plot), especially estimates, experiment results,
   uncertainty intervals and decision figures. Applies Jeff's evidence-graded
-  style guide (46 rules, design tokens).
+  style guide (49 rules, design tokens).
   Its tokens and rules take precedence over generic chart guidance.
 allowed-tools: Read, Write, Edit, Bash, Glob, AskUserQuestion
 ---
@@ -118,6 +118,7 @@ the override file rather than ignoring the rule.
   | ---                                       | ---                                                                  |
   | `references/house-style.md`               | The look in one page: colours, type, layout, dark mode               |
   | `references/chart-defaults.md`            | Choosing the form, uncertainty display, title wording, number format |
+  | `references/bayes-estimation.md`          | Posterior summaries: quantile levels, interval type, shapes, labels  |
   | `references/overrides.md`                 | Changing rules or tokens for a user or project                       |
   | `assets/themes/`                          | Generated themes; never edit (change tokens, then `build_themes.py`) |
   | `assets/rules.yaml`, `assets/tokens.yaml` | Never directly; use `resolve.py`                                     |
