@@ -54,8 +54,24 @@ uv run --with pyyaml --with pytest --with matplotlib pytest -q tests
 uv run scripts/build_themes.py --check   # committed themes match tokens.yaml
 ```
 
+## Evals
+
+Behavioral evals run with `claude plugin eval` (Claude Code 2.1.269 or later).
+Each case in `evals/` is a prompt a user might type plus graders: whether the
+skill fired, a regex or rubric on the reply. They call the model, so they cost
+about $0.10 per run (cases × 3 runs).
+
+```bash
+claude plugin eval . --ablation none --trust-plugin --no-publish -j 4   # whole suite
+claude plugin eval . --case bayes-99-hdi --runs 1 --ablation none      # one case
+```
+
+Drop `--ablation none` to also score a no-plugin baseline and report the
+difference. Results and the HTML report go to `evals/results/` (not committed).
+Cases cover the push-back triggers (UNC-5, ENC-2), the Bayesian rules (UNC-8 to
+UNC-10) and one guard case that a compliant figure is not flagged.
+
 ## Not built yet
 
 Plotly and Observable Plot themes, Python title/save helpers, a CVD-simulation
-palette validator, spec and render lint, the export manifest and the evaluation
-harness.
+palette validator, spec and render lint and the export manifest.
