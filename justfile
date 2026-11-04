@@ -19,3 +19,7 @@ fix:
 # Run one hook on every file, e.g. `just hook ruff-check`
 hook id:
     prek run {{id}} --all-files
+
+# Behavioral evals (calls the model; about $0.10 per run, 3 runs per case)
+eval *args:
+    claude plugin eval . --ablation none --trust-plugin --no-publish -j 4 {{args}}

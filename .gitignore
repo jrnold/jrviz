@@ -219,3 +219,6 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 examples/out/
+
+# claude plugin eval results
+evals/results/
