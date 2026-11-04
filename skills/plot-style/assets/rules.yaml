@@ -277,6 +277,36 @@ rules:
   level: Default
   scope: Both
   check: semi
+- id: UNC-8
+  group: UNC
+  rule: Intervals from a Bayesian analysis are called credible intervals, and the label gives the level,
+    the type (equal-tailed or HDI) and the point summary (median or mean)
+  basis: Extends UNC-2; guides on posterior summaries (McElreath; Gelman; ggdist) [O]
+  grade:
+  - O
+  level: Default
+  scope: Both
+  check: semi
+- id: UNC-9
+  group: UNC
+  rule: Posterior intervals are equal-tailed unless the posterior is skewed and unimodal against a boundary;
+    an HDI is labelled as one; a multimodal posterior is shown as a density, not a single interval
+  basis: Transform invariance and stability of quantile intervals; guides on HDI vs ETI [O]
+  grade:
+  - O
+  level: Default
+  scope: Both
+  check: semi
+- id: UNC-10
+  group: UNC
+  rule: No posterior interval wider than 95% unless tail ESS has been checked for the quantiles shown;
+    state the level in the label
+  basis: Vehtari et al. 2021 tail-ESS diagnostics; guides [O]
+  grade:
+  - O
+  level: Advisory
+  scope: Both
+  check: judgment
 - id: HET-1
   group: HET
   rule: 'Do not present an average effect as the only description when the audience will generalize or

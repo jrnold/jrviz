@@ -4,7 +4,7 @@ An evidence-graded data visualization style guide, packaged as a Claude Code
 plugin. The repo is its own plugin marketplace.
 
 The rules and design decisions come from the style guide research in
-`jrnold/projects` (`data-visualization/reports/`). Each of the 46 rules carries
+`jrnold/projects` (`data-visualization/reports/`). Each of the 49 rules carries
 an evidence grade (E experimental, C consensus, O opinion, U untested), a level
 (Strict, Default, Advisory), a scope (Static, Interactive, Both) and a check
 type.
@@ -27,7 +27,7 @@ claude --plugin-dir ~/jrviz
   | Path                                                   | What                                                                                                                                     |
   | ---                                                    | ---                                                                                                                                      |
   | `skills/plot-style/SKILL.md`                           | The skill: procedure, push-back triggers, Strict rules                                                                                   |
-  | `skills/plot-style/assets/rules.yaml`                  | The 46 rules                                                                                                                             |
+  | `skills/plot-style/assets/rules.yaml`                  | The 49 rules                                                                                                                             |
   | `skills/plot-style/assets/tokens.yaml`                 | Design tokens: the house style (`references/house-style.md`)                                                                             |
   | `skills/plot-style/assets/themes/`                     | Generated themes: matplotlib styles and size overlays, `theme_plot_style.R` (ggplot2 ≥ 4.0), Vega-Lite configs, `palette.json`           |
   | `skills/plot-style/scripts/build_themes.py`            | Regenerates the themes from tokens, including a project's `.plot-style/tokens.yaml`                                                      |
