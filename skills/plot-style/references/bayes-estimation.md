@@ -87,6 +87,6 @@ one of 80 to 95%, mainly to discourage treating 95% as a threshold. Treat 50/90
 and 66/95 as equally defensible; pick one per project and keep it (COL-5 logic:
 same quantity, same display).
 
-**Not in the rules file.** The full justification may be in the research report
-in `jrnold/projects` (`data-visualization/reports/`); it was not available when
-this note was written.
+**Not in the rules file.** The full justification may be in the research notes
+behind the rules, which aren't in this repo; they were not available when this
+note was written.

@@ -3,11 +3,11 @@
 An evidence-graded data visualization style guide, packaged as a Claude Code
 plugin. The repo is its own plugin marketplace.
 
-The rules and design decisions come from the style guide research in
-`jrnold/projects` (`data-visualization/reports/`). Each of the 49 rules carries
-an evidence grade (E experimental, C consensus, O opinion, U untested), a level
-(Strict, Default, Advisory), a scope (Static, Interactive, Both) and a check
-type.
+The rules and design decisions come from a review of the research and of
+published style guides; those research notes aren't in this repo. Each of the 49
+rules carries an evidence grade (E experimental, C consensus, O opinion, U
+untested), a level (Strict, Default, Advisory), a scope (Static, Interactive,
+Both) and a check type.
 
 ## Install
 

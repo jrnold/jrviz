@@ -8,7 +8,7 @@
 #   sed '1,/^repos:/d' hooks/python.yaml >> .pre-commit-config.yaml
 # Formatters rewrite files and fail the commit; restage and commit again. Linters only report.
 #
-# Source: jrnold-projects lint-baseline/templates/. Change it there, not per repo.
+# From a lint baseline shared across the author's repos.
 
 default_install_hook_types: [pre-commit, pre-push]
 default_stages: [pre-commit]
