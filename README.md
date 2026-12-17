@@ -18,7 +18,7 @@ Both) and a check type.
 ## Install
 
 ```text
-/plugin marketplace add jrnold/jrviz
+/plugin marketplace add jrnold/plot-style
 /plugin install plot-style@plot-style
 ```
 
