@@ -1,5 +1,11 @@
 # plot-style
 
+[![lint](https://github.com/jrnold/jrviz/actions/workflows/lint.yml/badge.svg)](https://github.com/jrnold/jrviz/actions/workflows/lint.yml)
+[![version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjrnold%2Fjrviz%2Fmain%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version)](.claude-plugin/plugin.json)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**Status: active.** Maintained and changing.
+
 An evidence-graded data visualization style guide, packaged as a Claude Code
 plugin. The repo is its own plugin marketplace.
 
@@ -75,3 +81,7 @@ UNC-10) and one guard case that a compliant figure is not flagged.
 
 Plotly and Observable Plot themes, Python title/save helpers, a CVD-simulation
 palette validator, spec and render lint and the export manifest.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
