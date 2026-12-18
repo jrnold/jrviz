@@ -30,7 +30,12 @@ Scripts live in `${CLAUDE_PLUGIN_ROOT}/skills/plot-style/scripts/` and run with
 
 2. **Write the chart contract** in one line before any code:
    `Question | Estimand (units) | Takeaway the data support | n and unit | Audience (analyst / decision) | Target (doc_full, slide, web, ...) | static or interactive`.
-   Ask at most two questions, only if the estimand or audience is unclear.
+   The estimand includes which uncertainty to show: the precision of a mean or
+   effect (a CI) or the spread of individual outcomes (a PI or quantile
+   dotplot). That is the author's call about substance, not a styling choice: if
+   readers will reason about individuals, ask (UNC-4). A label cannot fix the
+   wrong interval. Ask at most two questions, only if the estimand or audience
+   is unclear.
 
 3. **Push back first** if the request hits a trigger below. Offer the compliant
    form, ask, and if the user insists, note the exception and their reason in
@@ -91,7 +96,7 @@ Stop and say why before drawing:
   | ---         | ---                                              | ---                                                                        | ---                                                             |
   | ENC-2       | Bar axis starting at 50                          | Bar length is the value; truncation exaggerates differences (Correll 2020) | Zero baseline, or switch to dots                                |
   | UNC-1       | Point estimates with no interval                 | Readers treat bare points as certain (Hullman 2020)                        | Interval on every estimate, or a stated exemption               |
-  | UNC-2       | Whiskers with no label                           | Readers cannot tell SE from 95% CI from PI (Hofman; Joslyn)                | Label quantity, kind, level, method in the subtitle or caption  |
+  | UNC-2       | Whiskers with no label, or a bare ±              | Unlabelled, the reader can't know which interval it is (SAMPL; NIST)       | Label quantity, kind, level, method in each caption or subtitle |
   | UNC-5       | Dynamite plot                                    | Within-the-bar bias; hides the data                                        | Point + interval, raw points at small n                         |
   | TXT-1       | No n, period or population                       | Readers under-weight n (Kim et al. 2019)                                   | Subtitle: what, unit, population, n per group, period, interval |
   | COL-2/PAL-1 | Default library palette, 9 hues                  | Fails CVD separation                                                       | Tokens `categorical`, max 6                                     |
