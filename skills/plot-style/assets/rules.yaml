@@ -215,13 +215,20 @@ rules:
   check: auto
 - id: UNC-2
   group: UNC
-  rule: Every interval is labelled with quantity (mean difference vs individual outcome), kind (CI / credible
-    / PI / SE / coverage set), level and method; coverage is described as long-run ("intervals like this
-    contain…"); sensitivity to analysis choices goes in a separate labelled layer, never merged into the
-    interval
-  basis: 'Hofman; Joslyn [E]; Kale 2019 forking paths [E: qualitative]; conformal paper [O]'
+  rule: Every figure names its intervals in its subtitle or caption, since a figure is read on its own -
+    the quantity (mean difference vs individual outcome), kind (CI / credible / PI / SE / coverage set),
+    level and method; never a bare "±" or "error bars"; coverage is described as long-run ("intervals
+    like this contain…"); sensitivity to analysis choices goes in a separate
+    labelled layer, never merged into the interval. Which interval to show is the author's decision about
+    the estimand (chart contract, UNC-4), not something the label settles
+  basis: 'Reporting guidelines take a 95% CI as the default statement of precision (CONSORT 2010 item 17a;
+    SAMPL, "mean (SD), not mean ± SD"); NIST TN 1297 §7 requires saying what a ± number is [C]; no reader
+    study tests a labelled interval against an unlabelled one [U]; a clear key did not stop a third of
+    readers misreading a forecast interval (Savelli & Joslyn 2013) [E: a label is necessary, not enough];
+    sources quoted in jrnold/uncertainty-communication words/docs/notes/sources.md; conformal paper [O]'
   grade:
-  - E
+  - C
+  - U
   - O
   level: Strict
   scope: Both
@@ -239,9 +246,13 @@ rules:
   check: auto
 - id: UNC-4
   group: UNC
-  rule: When readers will reason about individual outcomes or decisions, show predictive uncertainty (PI
-    or quantile dotplot; HOPs on the web) alongside the inferential interval
-  basis: Hofman; Fernandes; Kale 2021 [E]
+  rule: The chart contract settles which uncertainty the figure shows, as part of the estimand - ask the
+    author, don't decide it by styling. When readers will reason about individual outcomes or decisions,
+    the estimand is predictive - show predictive uncertainty (PI or quantile dotplot; HOPs on the web)
+    alongside the inferential interval
+  basis: 'Hofman, Goldstein & Hullman 2020 [E: readers shown a 95% CI rather than a 95% PI paid more for
+    a treatment (80 vs 50) and overstated its probability of superiority (86% vs 67%, true 57%); a fuller
+    caption narrowed but did not close the gap]; Fernandes; Kale 2021 [E]'
   grade:
   - E
   level: Default for decision audiences

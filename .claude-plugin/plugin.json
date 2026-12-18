@@ -1,7 +1,7 @@
 {
   "name": "plot-style",
   "description": "Jeff's evidence-graded figure style guide: a house style (tokens + generated matplotlib, ggplot2 and Vega-Lite themes, light and dark), 49 rules with user/project overrides, and a figure-critic agent with a /critique command",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "author": {
     "name": "Jeff Arnold"
   },
